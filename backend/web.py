@@ -17,7 +17,8 @@ import uuid
 from pathlib import Path
 from urllib.parse import parse_qs
 
-from backend import app as sano_app, config
+from backend import config
+from backend.app import ChatStore, ConversationState, build_assistant, chat as sano_chat
 from backend.db import init_db
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,12 +41,12 @@ class SanoWebService:
     def __init__(self, store=None, assistant=None, db_path=None):
         self.db_path = db_path or config.DB_PATH
         init_db(self.db_path)
-        self.store = store if store is not None else sano_app.ChatStore(self.db_path)
+        self.store = store if store is not None else ChatStore(self.db_path)
         self.assistant = assistant
 
     def _get_assistant(self):
         if self.assistant is None:
-            self.assistant = sano_app.build_assistant()
+            self.assistant = build_assistant()
         return self.assistant
 
     def health(self):
@@ -87,7 +88,7 @@ class SanoWebService:
             return _error_payload("not_found", "Conversation not found.", 404)
         self.store.reset_conversation(cid)
         if self.assistant is not None and getattr(self.assistant, "conversation_id", None) == cid:
-            self.assistant.state = sano_app.ConversationState()
+            self.assistant.state = ConversationState()
             self.assistant.history = []
             self.assistant.support_state = {}
             self.assistant.support_turns = 0
@@ -95,7 +96,7 @@ class SanoWebService:
             "conversation_id": cid,
             "reset": True,
             "messages": [],
-            "state": sano_app.ConversationState().as_dict(),
+            "state": ConversationState().as_dict(),
         }
 
     def chat(self, body):
@@ -143,7 +144,7 @@ class SanoWebService:
             return _error_payload("invalid_remember", "remember must be a boolean.", 400)
 
         assistant = self._get_assistant()
-        conv_id, reply = sano_app.chat(
+        conv_id, reply = sano_chat(
             message,
             conversation_id=conversation_id,
             responses=responses,
