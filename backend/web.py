@@ -14,14 +14,13 @@ import threading
 import uuid
 from http.cookies import SimpleCookie
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs
 
 from ai import llm
 from ai.pipeline import SanoAssistant
 from ai.state import ConversationState
 from backend import config
 from backend.accounts import Store
-from backend.db import init_db
 
 ROOT = Path(__file__).resolve().parent.parent
 UI_DIRS = [
@@ -43,7 +42,6 @@ class SanoWebService:
 
     def __init__(self, store=None, assistant=None, db_path=None):
         self.db_path = db_path or config.DB_PATH
-        init_db(self.db_path)
         self.store = store if store is not None else Store(self.db_path)
         self.assistant = assistant
         self._engines = {}
