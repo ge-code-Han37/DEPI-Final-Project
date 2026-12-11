@@ -201,10 +201,25 @@
   setLang(getLang());
 
   async function api(path, opts = {}) {
-    const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    const isFormData = typeof FormData !== "undefined" && opts.body instanceof FormData;
+    const isPlainObj =
+      opts.body !== null &&
+      typeof opts.body === "object" &&
+      !isFormData &&
+      !(opts.body instanceof URLSearchParams) &&
+      !(opts.body instanceof Blob) &&
+      !ArrayBuffer.isView(opts.body) &&
+      !(opts.body instanceof ArrayBuffer);
+
+    const headers = Object.assign(
+      isFormData ? {} : { "Content-Type": "application/json" },
+      opts.headers || {}
+    );
+    const body = isPlainObj ? JSON.stringify(opts.body) : opts.body;
+
     let res;
     try {
-      res = await fetch(API + path, Object.assign({}, opts, { headers }));
+      res = await fetch(API + path, Object.assign({}, opts, { headers, body }));
     } catch (_) {
       const err = new Error(t("errNetwork"));
       err.code = "network";
