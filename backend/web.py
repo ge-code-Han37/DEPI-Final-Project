@@ -561,6 +561,21 @@ class Handler(BaseHTTPRequestHandler):
         )
 
         engine = engine_for(user["id"], conv_id)
+        # Background for this turn: earlier messages related to what they just
+        # asked (first), plus the short summary of recent chats.
+        try:
+            related = store().relevant_past_messages(
+                user["id"], message, exclude_conv_id=conv_id
+            )
+        except Exception:
+            related = ""
+        background = engine.memory_context or ""
+        if related:
+            background = (
+                "Related things they said earlier:\n" + related
+                + ("\n" + background if background else "")
+            )
+        engine.state.cross_chat_memory = background
         pristine = copy.deepcopy(engine.state)
         try:
             result = engine.respond(

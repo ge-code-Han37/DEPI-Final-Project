@@ -387,6 +387,7 @@
       const data = await Sano.api('/api/conversations/' + convId);
       currentConversation = convId;
       renderMessages(data.messages);
+      restoreDassOffer(convId, data.messages);
       renderList();
       input.focus();
     } catch (err) {
@@ -460,17 +461,45 @@
     }
   }
 
-  function maybeOfferDass(action, crisis) {
-    if (crisis || !window.SanoDass) return;
-    if (action !== 'assessment_offer' && action !== 'assessment_invite') return;
+  // The questionnaire offer survives leaving and re-opening the chat: the flag
+  // is kept per conversation in localStorage until it is finished or dismissed.
+  function dassKey(id) { return 'sano.dass.offer.' + id; }
+  function clearDassOffer(id) {
+    try { localStorage.removeItem(dassKey(id)); } catch (e) {}
+    const card = document.getElementById('dass-card');
+    if (card) card.remove();
+  }
+  function renderDassCard(convId) {
+    if (!window.SanoDass) return;
+    const old = document.getElementById('dass-card');
+    if (old) old.remove();
     const row = document.createElement('div');
-    row.className = 'sano-fade flex justify-start ps-[3.25rem]';
-    row.innerHTML = '<button type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md shadow-sm"><span class="material-symbols-outlined text-[18px]">fact_check</span><span></span></button>';
-    row.querySelector('button > span:last-child').textContent =
+    row.id = 'dass-card';
+    row.className = 'sano-fade flex justify-start items-center gap-2 ps-[3.25rem]';
+    row.innerHTML =
+      '<button type="button" class="dass-go inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md shadow-sm"><span class="material-symbols-outlined text-[18px]">fact_check</span><span></span></button>' +
+      '<button type="button" class="dass-dismiss p-1.5 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[18px]">close</span></button>';
+    row.querySelector('.dass-go > span:last-child').textContent =
       Sano.t('Take the DASS-42 questionnaire (about 5 min)', 'ابدأ اختبار DASS-42 (حوالي 5 دقائق)');
-    row.querySelector('button').addEventListener('click', function () { SanoDass.open(submitDass); });
+    row.querySelector('.dass-dismiss').setAttribute('aria-label', Sano.t('Not now', 'مش دلوقتي'));
+    row.querySelector('.dass-go').addEventListener('click', function () { SanoDass.open(submitDass); });
+    row.querySelector('.dass-dismiss').addEventListener('click', function () { clearDassOffer(convId); });
     messagesEl.appendChild(row);
     scrollDown();
+  }
+  function maybeOfferDass(action, crisis) {
+    if (crisis || !window.SanoDass || !currentConversation) return;
+    if (action !== 'assessment_offer' && action !== 'assessment_invite') return;
+    try { localStorage.setItem(dassKey(currentConversation), '1'); } catch (e) {}
+    renderDassCard(currentConversation);
+  }
+  function restoreDassOffer(convId, messages) {
+    try {
+      if (localStorage.getItem(dassKey(convId)) !== '1') return;
+    } catch (e) { return; }
+    const last = messages && messages.length ? messages[messages.length - 1] : null;
+    if (last && last.safety === 'crisis') return;
+    renderDassCard(convId);
   }
 
   async function submitDass(answers) {
@@ -496,6 +525,7 @@
       currentConversation = data.conversation_id;
       addAssistantMessage(data.reply);
       setStatus(data.llm_status);
+      clearDassOffer(currentConversation);
       await loadConversations(currentConversation);
       return true;
     } catch (err) {
