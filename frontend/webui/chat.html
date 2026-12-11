@@ -137,7 +137,7 @@
                   </div>
                 </div>
                 <div class="px-2">
-                  <textarea id="chat-input" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none resize-none leading-relaxed max-h-40" placeholder="Message Sano… (Enter to send, Shift+Enter for new line)" data-ar-placeholder="رسالة إلى سانو… (Enter للإرسال، Shift+Enter لسطر جديد)" rows="2"></textarea>
+                  <textarea id="chat-input" dir="auto" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none resize-none leading-relaxed max-h-40" placeholder="Message Sano… (Enter to send, Shift+Enter for new line)" data-ar-placeholder="رسالة إلى سانو… (Enter للإرسال، Shift+Enter لسطر جديد)" rows="2"></textarea>
                 </div>
                 <div class="flex items-center justify-between px-2 pt-2">
                   <div class="flex items-center gap-1.5">
@@ -146,6 +146,9 @@
                     </button>
                     <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Grounding exercise" id="breath-button">
                       <span class="material-symbols-outlined text-[20px]">air</span>
+                    </button>
+                    <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="DASS-42 questionnaire" id="dass-button">
+                      <span class="material-symbols-outlined text-[20px]">fact_check</span>
                     </button>
                     <span class="h-4 w-px bg-outline-variant mx-1"></span>
                     <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md text-outline font-label-sm">
@@ -172,6 +175,7 @@
 </div>
 
 <script src="/static/app.js"></script>
+<script src="/static/dass.js"></script>
 <script>
 (function () {
   const messagesEl = document.getElementById('messages');
@@ -232,6 +236,7 @@
       '</div>' +
       '<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md shrink-0 mt-1">' +
         Sano.esc(Sano.initials(user ? user.name : 'You')) + '</div>';
+    row.querySelector('.bubble').setAttribute('dir', 'auto');
     row.querySelector('.bubble').textContent = text;
     messagesEl.appendChild(row);
     scrollDown();
@@ -239,6 +244,7 @@
 
   function addAssistantMessage(message) {
     const crisis = message.safety === 'crisis';
+    const hasSources = Array.isArray(message.sources) && message.sources.length > 0;
     const row = document.createElement('div');
     row.className = 'sano-fade flex justify-start items-start gap-3 pr-4 md:pr-8';
     row.innerHTML =
@@ -255,10 +261,11 @@
             '<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors copy-btn" title="Copy reflection"><span class="material-symbols-outlined text-[18px]">content_copy</span></button>' +
             '<span class="font-label-sm text-outline ml-1">' + Sano.esc(Sano.time(message.created_at)) + '</span>' +
           '</div>' +
-          '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm">' +
-            '<span class="material-symbols-outlined text-[16px]">verified_user</span><span>' + Sano.t('Grounded in sources', 'مدعوم بمصادر') + '</span></span>' +
+          (hasSources ? '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm">' +
+            '<span class="material-symbols-outlined text-[16px]">verified_user</span><span>' + Sano.t('Grounded in sources', 'مدعوم بمصادر') + '</span></span>' : '<span></span>') +
         '</div></div>';
     const body = row.querySelector('.sano-msg');
+    body.setAttribute('dir', 'auto');
     body.innerHTML = Sano.formatText(message.content) + renderSources(message.sources);
     row.querySelector('.copy-btn').addEventListener('click', function () {
       navigator.clipboard.writeText(message.content);
@@ -431,6 +438,7 @@
       typing.remove();
       currentConversation = data.conversation_id;
       addAssistantMessage(data.reply);
+      maybeOfferDass(data.action, data.crisis);
       setStatus(data.llm_status);
       await loadConversations(currentConversation);
       if (data.crisis) {
@@ -451,6 +459,64 @@
       input.focus();
     }
   }
+
+  function maybeOfferDass(action, crisis) {
+    if (crisis || !window.SanoDass) return;
+    if (action !== 'assessment_offer' && action !== 'assessment_invite') return;
+    const row = document.createElement('div');
+    row.className = 'sano-fade flex justify-start ps-[3.25rem]';
+    row.innerHTML = '<button type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md shadow-sm"><span class="material-symbols-outlined text-[18px]">fact_check</span><span></span></button>';
+    row.querySelector('button > span:last-child').textContent =
+      Sano.t('Take the DASS-42 questionnaire (about 5 min)', 'ابدأ اختبار DASS-42 (حوالي 5 دقائق)');
+    row.querySelector('button').addEventListener('click', function () { SanoDass.open(submitDass); });
+    messagesEl.appendChild(row);
+    scrollDown();
+  }
+
+  async function submitDass(answers) {
+    if (busy) return false;
+    busy = true;
+    sendBtn.disabled = true;
+    const text = Sano.t('Here are my DASS-42 answers.', 'دي إجاباتي على اختبار DASS-42.');
+    if (!currentConversation) messagesEl.innerHTML = banner();
+    addUserMessage(text, new Date().toISOString());
+    const typing = typingRow();
+    try {
+      const data = await Sano.api('/api/chat', {
+        method: 'POST',
+        body: {
+          message: text,
+          conversation_id: currentConversation || '',
+          responses: answers,
+          mood: MOODS[moodIndex].label,
+          mood_score: MOODS[moodIndex].score
+        }
+      });
+      typing.remove();
+      currentConversation = data.conversation_id;
+      addAssistantMessage(data.reply);
+      setStatus(data.llm_status);
+      await loadConversations(currentConversation);
+      return true;
+    } catch (err) {
+      typing.remove();
+      if (err.status === 401) { Sano.redirect('/signin'); return false; }
+      const row = document.createElement('div');
+      row.className = 'flex justify-start items-start gap-3';
+      row.innerHTML = '<div class="w-10 h-10 rounded-2xl bg-error-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-on-error-container">error</span></div>' +
+        '<div class="bg-error-container/50 text-on-error-container rounded-3xl rounded-tl-md px-5 py-4 font-body-sm text-body-sm"></div>';
+      row.lastElementChild.textContent = err.message || Sano.t('Something went wrong. Please try again.', 'حدث خطأ ما. يرجى المحاولة مرة أخرى.');
+      messagesEl.appendChild(row);
+      return false;
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+    }
+  }
+
+  document.getElementById('dass-button').addEventListener('click', function () {
+    if (window.SanoDass) SanoDass.open(submitDass);
+  });
 
   document.getElementById('new-chat').addEventListener('click', function () {
     currentConversation = null;

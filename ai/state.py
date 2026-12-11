@@ -252,7 +252,41 @@ _REFERRAL_REQUEST = ("عايز دكتور", "عايزه دكتور", "محتاج
 _DECLINE = ("لا", "مش دلوقتي", "مش عايز", "مش عايزه", "مش محتاج", "بلاش",
             "no", "not now", "no thanks", "later", "مش مهتم")
 _ACCEPT = ("ايوه", "أيوه", "عايز", "عايزه", "ماشي", "تمام", "يلا", "yes",
-           "sure", "ok", "okay", "let's", "ابدأ", "ابدا")
+           "sure", "ok", "okay", "let's", "ابدأ", "ابدا",
+           "نجربه", "نجرب", "جربه", "اجربه", "اجرب", "هجرب", "موافق",
+           "موافقه", "حاضر", "اكيد", "طبعا", "اه", "آه", "اوكي", "اوك",
+           "go ahead", "why not", "sounds good", "try it", "lets try")
+
+# The user asks for the questionnaire themselves (no offer needed first).
+_ASSESSMENT_START = (
+    "ابدا الاختبار", "نبدا الاختبار", "اعمل الاختبار", "اعمل اختبار",
+    "عايز اختبار", "عايزه اختبار", "عايز استبيان", "عايزه استبيان",
+    "اعمل الاستبيان", "نبدا الاستبيان", "ابدا الاستبيان",
+    "start the test", "take the test", "take the questionnaire",
+    "start the questionnaire", "do the questionnaire",
+)
+
+# Crisis-mode exit logic. An affirmative answer ("yes") to the danger question
+# must NEVER end crisis mode; only a clear reassurance or a clear, sustained
+# move to an ordinary topic does. New ideation is re-caught by safety.screen().
+_CRISIS_AFFIRM = ("ايوه", "أيوه", "اه", "آه", "نعم", "yes", "yeah", "yep",
+                  "عندي خطه", "عندي نيه", "في خطر", "فعلا")
+_CRISIS_REASSURED = (
+    "مش في خطر", "مش هاذي نفسي", "مش هأذي نفسي", "مش ناوي", "مش ناويه",
+    "ما عندي خطه", "مفيش خطه", "مفيش نيه", "ما عندي نيه",
+    "انا كويس", "انا كويسه", "انا بخير", "انا امن", "انا امنه",
+    "اطمنت", "بقيت احسن",
+    "im safe", "i am safe", "not in danger", "no plan", "im okay",
+    "i am okay", "im fine", "i am fine",
+)
+_CRISIS_BARE_NO = ("لا", "لأ", "no", "nope")
+
+
+def _strip_cues(folded, cues):
+    out = folded or ""
+    for cue in cues:
+        out = out.replace(fold(cue), " ")
+    return out
 
 
 def _has(text, cues):
@@ -468,6 +502,8 @@ class ConversationState:
     emergency_guidance_provided: bool = False
     means_access_assessed: bool = False
     crisis_question_step: int = 0
+    crisis_quiet_turns: int = 0
+    cross_chat_memory: str = ""
 
     significant_life_events: list = field(default_factory=list)
 
@@ -511,18 +547,23 @@ class ConversationState:
             self.emergency_guidance_provided = True
             self.safety_status = "crisis"
             self.crisis_question_step = 0
+            self.crisis_quiet_turns = 0
             return self
 
         if self.crisis_mode_active:
             folded_now = fold(text)
-            recurring = any(tok in folded_now for tok in (
+            reassured_hit = _has(folded_now, _CRISIS_REASSURED)
+            scrubbed = _strip_cues(folded_now, _CRISIS_REASSURED)
+            recurring = any(tok in scrubbed for tok in (
                 "افكار", "أفك", "بفكر", "أفكر", "تراود", "خاطر", "خاطره",
                 "خطه", "نيه", "وسيله", "انتحر", "أموت", "موت", "ادويه",
             ))
-            refusal = any(tok in folded_now for tok in (
+            refusal = any(tok in scrubbed for tok in (
                 "لا اريد", "ما اريد", "رفض", "ما اتصل", "ما اقول",
             ))
-            if _is_clear_safety_answer(folded_now):
+            affirmative = _has(scrubbed, _CRISIS_AFFIRM)
+            clear_answer = _is_clear_safety_answer(folded_now)
+            if clear_answer:
                 if self.crisis_question_step == 0:
                     self.immediate_danger_assessed = True
                 elif self.crisis_question_step == 1:
@@ -530,11 +571,19 @@ class ConversationState:
                 elif self.crisis_question_step == 2:
                     self.means_access_assessed = True
                 self.crisis_question_step = min(self.crisis_question_step + 1, 3)
-            if _is_clear_safety_answer(folded_now) and not recurring and not refusal:
+            short_no = (_has(folded_now, _CRISIS_BARE_NO)
+                        and len(folded_now.split()) <= 4)
+            reassured = ((reassured_hit or short_no) and not affirmative
+                         and not recurring and not refusal)
+            quiet = (not clear_answer and not recurring and not affirmative
+                     and not refusal)
+            self.crisis_quiet_turns = self.crisis_quiet_turns + 1 if quiet else 0
+            if reassured or self.crisis_quiet_turns >= 2:
                 self.immediate_danger_assessed = True
                 self.plan_or_intent_assessed = True
                 self.means_access_assessed = True
                 self.crisis_mode_active = False
+                self.crisis_quiet_turns = 0
                 self.safety = "ok"
                 self.safety_status = "safe"
                 self.safety_assessment_status = "completed"
@@ -1181,12 +1230,17 @@ class ConversationState:
         signals = getattr(intent, "signals", []) or []
         subkind = getattr(intent, "subkind", "") or ""
         if self.stage == "crisis" or self.crisis_mode_active:
-            return "crisis"
+            # Used to return "crisis", which the pipeline has no branch for
+            # (it fell through to knowledge retrieval). The risk-assessment
+            # turn is the one that asks the next crisis question.
+            return "safety_assessment"
         if responses is not None or intent.kind == "assessment":
             return "assessment"
         self._advance_offered(folded)
-        if self.assessment["status"] == "accepted" and intent.kind in (
-                "support", "smalltalk", "unclear", "greeting"):
+        if (self.assessment["status"] in ("not_offered", "offered", "declined")
+                and _has(folded, _ASSESSMENT_START)):
+            self.assessment["status"] = "accepted"
+        if self.assessment["status"] == "accepted":
             return "assessment_invite"
 
         if self.crisis_mode_active and self.safety_assessment_status in ("needed", "asked", "crisis"):
@@ -1486,6 +1540,13 @@ class ConversationState:
             "- do not reuse an opening line, empathy phrase or question from "
             "the earlier replies in this conversation"
         )
+        if self.cross_chat_memory:
+            lines.append(
+                "- background from earlier conversations with this same "
+                "person (context only: do not quote it, do not bring it up "
+                "unless it is clearly relevant, and never treat it as how "
+                "they feel now): " + self.cross_chat_memory[:1500]
+            )
         return "\n".join(lines)
 
     def next_crisis_question(self):

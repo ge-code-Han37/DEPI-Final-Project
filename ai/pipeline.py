@@ -1,4 +1,28 @@
-"""SANO end-to-end pipeline."""
+"""SANO end-to-end pipeline.
+
+    message ──> safety screen ──> crisis? fixed response, stop
+                     │
+                     └──> conversation state  (concern, domain, symptoms,
+                                               duration, impact, interventions)
+                              │
+                              └──> action plan
+                                     ├── greeting / small talk / clarify
+                                     ├── knowledge  (retrieval + citations)
+                                     ├── support    (one adaptive question)
+                                     ├── assessment offer / invite / result
+                                     ├── intervention (RAG protocol + one step)
+                                     └── follow-up   (what happened last time)
+
+Routing still happens before retrieval, and the safety screen still wins over
+everything. What changed is that a message is no longer answered in isolation:
+`sano.state.ConversationState` records what earlier turns established, and the
+next question, the questionnaire offer, the intervention and the follow-up are
+all decided from that state. Missing information stays missing — nothing is
+inferred as a diagnosis.
+
+When no model is connected, the scripted replies stay in charge (composed
+support text, scripted offers and intervention steps) and the response says so.
+"""
 
 import time
 import uuid
@@ -93,6 +117,8 @@ class SanoAssistant:
                 self.notes_index = str(exc)
                 self.retriever = None
 
+        # allow_env_client=False builds the scripted-only path, which is what
+        # the server falls back to when the configured model call fails.
         if (generator is None and client is None and allow_env_client
                 and config.llm_configured()):
             client = llm.build_client()
@@ -101,10 +127,21 @@ class SanoAssistant:
         self.support_generator = SupportGenerator(client) if client else None
         self.estimator = estimator
         self.history = list(history or [])
+        # What the scripted support replies already said and asked, so a
+        # multi-turn conversation does not repeat the same line or question.
         self.support_state = dict(support_state or {})
+        # Set once this conversation has had an emotional-support turn, so a
+        # follow-up that mentions no knowledge topic continues the conversation
+        # instead of answering "my sources do not cover this".
         self.support_turns = support_turns
-        self.memory_context = str(memory_context or "").strip()
+        # Structured context across turns: the source of the action plan.
         self.state = state or ConversationState()
+        # Short summary of the user's earlier conversations (built by the
+        # backend). It is background for the model only; see
+        # ConversationState.prompt_block.
+        self.memory_context = memory_context or ""
+        if self.memory_context:
+            self.state.cross_chat_memory = self.memory_context
         self.conversation_id = None
         self._needs_referral = False
         self._last_intervention = None
@@ -121,6 +158,7 @@ class SanoAssistant:
         notes.append(llm.safe_status_message(status, language))
         return status
 
+    # ------------------------------------------------------------------ public
     def respond(self, message, responses=None, demographics=None,
                 remember=True, conversation_id=None):
         started = time.perf_counter()
@@ -134,6 +172,7 @@ class SanoAssistant:
         self._turn_llm_error_status = None
         verdict = screen(message)
 
+        # Crisis always wins: no routing, no retrieval, no generation.
         if verdict.blocks_generation:
             self.state.observe(message, None, verdict)
             result = SanoResponse(
@@ -225,7 +264,6 @@ class SanoAssistant:
                         history=self.history,
                         mode="assessment",
                         state=self.state,
-                        memory_context=self.memory_context,
                     )
                     answer, generator_name = obj.text, obj.provider
                 except llm.LLMError as exc:
@@ -244,13 +282,7 @@ class SanoAssistant:
                         "medical_urgency", "explain_current_understanding"):
             self.support_turns += 1
             if action == "support":
-                subkind_now = getattr(intent, "subkind", "") or ""
-                signals_now = getattr(intent, "signals", []) or []
-                needs_advice_hits = (
-                    subkind_now in ("practical_advice_request", "exercise_request")
-                    or "practical_advice" in signals_now
-                )
-                if intent.wants_knowledge or needs_advice_hits:
+                if intent.wants_knowledge:
                     hits = self._retrieve(message, intent)
                 answer, generator_name = self._support_turn(
                     message, language, hits, severity_estimates, notes,
@@ -360,7 +392,6 @@ class SanoAssistant:
                                 "the conversation: acknowledge what they said and "
                                 "ask one relevant question."
                             ),
-                            memory_context=self.memory_context,
                         )
                         answer, generator_name = obj.text, obj.provider
                         notes.append(
@@ -397,7 +428,6 @@ class SanoAssistant:
                         hits,
                         severity=severity_estimates,
                         history=self.history,
-                        memory_context=self.memory_context,
                     )
                     answer, generator_name = obj.text, obj.provider
                 except llm.LLMError as exc:
@@ -414,6 +444,8 @@ class SanoAssistant:
                 "guidance added. A band is not a diagnosis."
             )
 
+        # Citations only when a model actually answered from those sources.
+        # Never expose an empty citation/source as if it were valid evidence.
         valid_hits = [h for h in (hits or []) if (h.source or h.title) and h.citation]
         if valid_hits and generator_name not in ("scripted", "scripted-support",
                                                 "safety-rule"):
@@ -431,9 +463,12 @@ class SanoAssistant:
             answer = f"{answer}\n\n{verdict.fixed_response}"
             notes.append("Support note appended (self-harm discussed as a topic).")
 
+        # Keep structured state in sync with the scripted support memory so the
+        # model is told which acknowledgements were already used.
         for used in (self.support_state.get("used") or []):
             self.state.record_empathy(used)
 
+        # Track intervention for this turn.
         if action == "intervention" and self._last_intervention is None:
             self._last_intervention = {
                 "domain": getattr(self.state, "domain", None),
@@ -508,7 +543,16 @@ class SanoAssistant:
         )
         return self._finish(result, message, started, remember)
 
+    # ----------------------------------------------------------------- helpers
     def _refine_intent(self, message, intent):
+        """Keep an ongoing conversation going.
+
+        Routing works per message, so a symptom the rules do not recognise
+        ("ومفيش حاجة بتحمسني") became "unclear" mid-conversation and got a
+        clarification request. Inside an active support conversation such a
+        message is a continuation, and an explicit request for help is a
+        support turn rather than an informational question.
+        """
         if "noise" in intent.signals:
             return intent
         mid = self.state.stage in (
@@ -525,7 +569,7 @@ class SanoAssistant:
         explanation_request = any(cue in folded for cue in (
             "أنا عايز أفهم", "عايز أفهم", "تحليل الحالة", "حلل حالتي",
             "إيه اللي بيحصل", "أفهم اللي بيحصل", "إيه مالي",
-        )) or any(cue in folded for cue in
+        )) or any(cue in folded for cue in \
             __import__("ai.state", fromlist=["_EXPLANATION_REQUEST_CUES"])._EXPLANATION_REQUEST_CUES)
         if explanation_request:
             self.state.user_requested_explanation = True
@@ -550,6 +594,8 @@ class SanoAssistant:
                 intent_category="answer_to_previous_question",
                 signals=intent.signals + ["continuation"],
             )
+        # A long statement about the same topic is not a knowledge question.
+        # Only a real question keeps the knowledge path mid-conversation.
         if (intent.kind == "knowledge" and self.state.concern
                 and not asks_question(message)):
             return replace(
@@ -585,6 +631,9 @@ class SanoAssistant:
             if subkind not in ("talk_or_be_heard", "practical_advice_request", "exercise_request") \
                     and "emotional_difficulty" not in signals \
                     and "practical_advice" not in signals:
+                # Peek only: the scripted composer may answer with its own
+                # contextual question (e.g. "what happened?"), and a question
+                # that never reached the person must not be recorded as asked.
                 preselected = self.state.next_question(record=False)
             answer = _offline_support(preselected=preselected)
             if preselected and preselected[1] and preselected[1] in answer:
@@ -635,7 +684,6 @@ class SanoAssistant:
                 history=self.history,
                 state=self.state,
                 directive=directive,
-                memory_context=self.memory_context,
             )
             return obj.text, obj.provider
         except llm.LLMError as exc:
@@ -695,7 +743,6 @@ class SanoAssistant:
                         history=self.history,
                         state=self.state,
                         directive=directive,
-                        memory_context=self.memory_context,
                     )
                     return obj.text, obj.provider, []
                 except llm.LLMError as exc:
@@ -724,7 +771,6 @@ class SanoAssistant:
                         "You are not ready to suggest a technique. Say briefly that "
                         f"you want to understand more first, then ask: {question}"
                     ),
-                    memory_context=self.memory_context,
                 )
                 return obj.text, obj.provider, []
             except llm.LLMError as exc:
@@ -765,6 +811,9 @@ class SanoAssistant:
                     " اكتب الرد كله بعربي فقط، بدون أي كلمة إنجليزية بين قوسين."
                 )
         elif language == "ar":
+            # The Arabic protocol name and step are given verbatim: naming the
+            # protocol only in English made the model produce word-by-word
+            # translations such as "سلوكية التفعيل (Behavioural Activation)".
             directive = (
                 f"اقترح بروتوكولاً واحداً فقط: {plan.name_ar}. "
                 f"الخطوة الأولى: {plan.step_ar}. "
@@ -789,7 +838,6 @@ class SanoAssistant:
                 mode="intervention",
                 state=self.state,
                 directive=directive,
-                memory_context=self.memory_context,
             )
             return obj.text, obj.provider, hits
         except llm.LLMError as exc:
@@ -806,7 +854,6 @@ class SanoAssistant:
                 mode=mode,
                 state=self.state,
                 directive=directive,
-                memory_context=self.memory_context,
             )
             return obj.text, obj.provider
         except llm.LLMError as exc:
@@ -815,6 +862,13 @@ class SanoAssistant:
             return fallback, "scripted"
 
     def _scripted_note(self, language="en"):
+        """Why this reply is scripted, without blaming the wrong cause.
+
+        A quota or outage failure builds the scripted assistant with no client,
+        so the old note said "no language model is connected" while a model was
+        configured and merely unavailable. The raw provider error stays out of
+        the user-facing note.
+        """
         if self.client is not None:
             return ""
         if not config.llm_configured():
@@ -857,4 +911,5 @@ class SanoAssistant:
 
 
 def build_default():
+    """Convenience factory using environment configuration."""
     return SanoAssistant()

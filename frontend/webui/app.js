@@ -34,11 +34,11 @@ window.Sano = (function () {
         return value.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       };
       if (isList) {
-        return "<ul>" + lines.map(function (l) {
+        return '<ul dir="auto">' + lines.map(function (l) {
           return "<li>" + inline(l.replace(/^\s*[-*•]\s+/, "")) + "</li>";
         }).join("") + "</ul>";
       }
-      return "<p>" + inline(block.replace(/\n/g, "<br>")) + "</p>";
+      return '<p dir="auto">' + inline(block.replace(/\n/g, "<br>")) + "</p>";
     }).join("");
   }
 

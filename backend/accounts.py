@@ -526,25 +526,30 @@ class Store:
         return [{"role": m["role"], "content": m["content"]} for m in messages[-limit:]]
 
     def recent_cross_chat_memory(self, user_id, exclude_conv_id=None,
-                                 max_convos=3, max_msgs_per_convo=2):
-        """Compact background summary from recent conversations of the same user."""
-        convos = self.list_conversations(user_id, limit=max_convos + 2) or []
+                                 max_convos=4, max_msgs_per_convo=3):
+        """Background from the user's own earlier messages, newest chat first.
+
+        Only what the user wrote is used (not Sano's replies), the opening
+        message(s) that describe the concern plus the latest one that shows
+        where it ended. This is context for the model, never shown to the user.
+        """
+        convos = self.list_conversations(user_id, limit=max_convos + 3) or []
         snippets = []
         for conv in convos:
             cid = conv.get("id")
             if not cid or cid == exclude_conv_id:
                 continue
-            msgs = self.get_messages(user_id, cid, limit=max_msgs_per_convo * 2) or []
-            picked = []
-            for m in msgs[-max_msgs_per_convo:]:
-                role = "User" if m.get("role") == "user" else "Sano"
-                txt = " ".join((m.get("content") or "").split())[:140]
-                if txt:
-                    picked.append(f"{role}: {txt}")
-            if picked:
+            msgs = self.get_messages(user_id, cid) or []
+            mine = [" ".join((m.get("content") or "").split())[:140]
+                    for m in msgs if m.get("role") == "user"]
+            mine = [t for t in mine if t]
+            if len(mine) > max_msgs_per_convo:
+                head = max_msgs_per_convo - 1
+                mine = mine[:head] + mine[-1:]
+            if mine:
                 title = " ".join((conv.get("title") or "").split())[:50]
                 header = f"[{title}] " if title else ""
-                snippets.append(header + " / ".join(picked))
+                snippets.append(header + " / ".join(mine))
             if len(snippets) >= max_convos:
                 break
         return "\n".join(snippets)
