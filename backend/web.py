@@ -593,14 +593,11 @@ class Handler(BaseHTTPRequestHandler):
             engine.support_turns = fallback.support_turns
             engine.last_llm_status = status
 
-        is_crisis = result.safety_level == "crisis"
-        safety_label = "crisis" if is_crisis else (result.safety_status or result.safety_level)
-
         sources = safe_sources(result.sources)
         reply = store().add_message(
             user["id"], conv_id, "assistant", result.answer,
             sources=sources,
-            safety=safety_label,
+            safety=result.safety_status or result.safety_level,
             llm_status=result.llm_status,
             latency_s=result.latency_s,
         )
@@ -617,7 +614,7 @@ class Handler(BaseHTTPRequestHandler):
             "conversation": store().get_conversation(user["id"], conv_id),
             "llm_status": result.llm_status,
             "fallback_used": result.fallback_used,
-            "crisis": is_crisis,
+            "crisis": result.safety_level == "crisis",
             "language": result.language,
             "stage": result.stage,
             "action": result.action,

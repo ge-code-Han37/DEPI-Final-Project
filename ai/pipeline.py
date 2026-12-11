@@ -114,23 +114,6 @@ class SanoAssistant:
             else ("not_configured" if not config.llm_configured() else "unavailable")
         )
 
-    def _effective_memory_context(self, message=""):
-        base = str(self.memory_context or "").strip()
-        if not base:
-            return ""
-        folded = fold(message or "")
-        asks_past = any(k in folded for k in (
-            "فاكر", "تذكر", "مفتكر", "قلتلك", "قولتلك", "حكيتلك",
-            "بحب ايه", "بحب ايش", "اللي فات", "الشات اللي فات", "remember",
-            "earlier", "previous chat",
-        ))
-        if asks_past:
-            return (
-                "CROSS-CHAT USER MEMORY (use this directly if the user asks about "
-                "something mentioned in earlier conversations):\n" + base
-            )
-        return base
-
     def _handle_llm_error(self, exc, language, notes):
         status = llm.status_from_error(exc)
         self._turn_llm_error_status = status
@@ -216,7 +199,6 @@ class SanoAssistant:
                 classification_confidence = None
         hits, citations, sources = [], [], []
         answer, generator_name = "", "scripted"
-        mem_ctx = self._effective_memory_context(message)
 
         if action == "greeting":
             answer, generator_name = replies.greeting(language, len(message)), \
@@ -243,7 +225,7 @@ class SanoAssistant:
                         history=self.history,
                         mode="assessment",
                         state=self.state,
-                        memory_context=mem_ctx,
+                        memory_context=self.memory_context,
                     )
                     answer, generator_name = obj.text, obj.provider
                 except llm.LLMError as exc:
@@ -272,14 +254,13 @@ class SanoAssistant:
                     hits = self._retrieve(message, intent)
                 answer, generator_name = self._support_turn(
                     message, language, hits, severity_estimates, notes,
-                    intent=intent, memory_context=mem_ctx,
+                    intent=intent,
                 )
             elif action == "intervention":
                 answer, generator_name, hits = self._intervention_turn(
                     message, language, severity_estimates, notes,
                     intent=intent,
                     classification_confidence=classification_confidence,
-                    memory_context=mem_ctx,
                 )
             elif action == "assessment_offer":
                 self.state.assessment["status"] = "offered"
@@ -289,7 +270,6 @@ class SanoAssistant:
                     self.state.directive("assessment_offer"),
                     fallback=replies.assessment_offer(language),
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
                 notes.append(
                     "Offered the optional DASS-42 questionnaire; no score was invented."
@@ -302,7 +282,6 @@ class SanoAssistant:
                     self.state.directive("assessment_invite"),
                     fallback=replies.assessment_invite(language),
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
             elif action == "safety_assessment":
                 self.state.safety_assessment_status = "asked"
@@ -312,7 +291,6 @@ class SanoAssistant:
                     self.state.directive("safety_assessment"),
                     fallback=replies.safety_assessment(language, self.state),
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
                 notes.append("Risk-aware safety assessment triggered.")
             elif action == "medical_urgency":
@@ -324,7 +302,6 @@ class SanoAssistant:
                     self.state.directive("medical_urgency"),
                     fallback=replies.medical_urgency(language),
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
                 notes.append("Physical-health urgency guidance provided.")
             elif action == "explain_current_understanding":
@@ -337,7 +314,6 @@ class SanoAssistant:
                     self.state.directive("explain_current_understanding"),
                     fallback=replies.explain_understanding(language, self.state),
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
                 notes.append("Explained current understanding without diagnosing.")
             else:  # follow_up
@@ -355,7 +331,6 @@ class SanoAssistant:
                     message, language, "follow_up",
                     self.state.directive("follow_up"), fallback=fallback,
                     notes=notes,
-                    memory_context=mem_ctx,
                 )
                 if (last.get("outcome") == "worse"
                         or (attempt >= 2
@@ -385,7 +360,7 @@ class SanoAssistant:
                                 "the conversation: acknowledge what they said and "
                                 "ask one relevant question."
                             ),
-                            memory_context=mem_ctx,
+                            memory_context=self.memory_context,
                         )
                         answer, generator_name = obj.text, obj.provider
                         notes.append(
@@ -422,7 +397,7 @@ class SanoAssistant:
                         hits,
                         severity=severity_estimates,
                         history=self.history,
-                        memory_context=mem_ctx,
+                        memory_context=self.memory_context,
                     )
                     answer, generator_name = obj.text, obj.provider
                 except llm.LLMError as exc:
@@ -478,15 +453,8 @@ class SanoAssistant:
                 self.client is None and generator_name in ("scripted", "scripted-support")
             )
         self.last_llm_status = llm_status
-        active_crisis = bool(getattr(self.state, "crisis_mode_active", False))
-        effective_safety_level = "crisis" if active_crisis else (
-            "ok" if verdict.level == "crisis" else verdict.level
-        )
-        effective_safety_status = "crisis" if active_crisis else (
-            getattr(self.state, "safety_status", "safe") or "safe"
-        )
         requires_human = bool(
-            active_crisis
+            self.state.crisis_mode_active
             or self.state.stage == "referral"
             or self._needs_referral
         )
@@ -512,7 +480,8 @@ class SanoAssistant:
         result = SanoResponse(
             answer=answer,
             language=language,
-            safety_level=effective_safety_level,
+            safety_level=("crisis" if getattr(self.state, "crisis_mode_active", False)
+                          else verdict.level),
             citations=citations,
             sources=sources,
             severity=severity_payload,
@@ -525,8 +494,8 @@ class SanoAssistant:
             state=self.state.as_dict(),
             conversation_id=self.conversation_id,
             message_id=str(uuid.uuid4()),
-            safety_status=effective_safety_status,
-            crisis_mode_active=active_crisis,
+            safety_status=getattr(self.state, "safety_status", "safe") or "safe",
+            crisis_mode_active=bool(getattr(self.state, "crisis_mode_active", False)),
             detected_domains=detected_domains,
             classification=classification,
             severity_estimate=severity_estimate,
@@ -591,11 +560,9 @@ class SanoAssistant:
             )
         return intent
 
-    def _support_turn(self, message, language, hits, severity, notes,
-                      intent=None, memory_context=""):
+    def _support_turn(self, message, language, hits, severity, notes, intent=None):
         subkind = getattr(intent, "subkind", "") or ""
         signals = getattr(intent, "signals", []) or []
-        mem_ctx = memory_context or self._effective_memory_context(message)
 
         def _offline_support(preselected=None):
             if subkind == "talk_or_be_heard":
@@ -668,7 +635,7 @@ class SanoAssistant:
                 history=self.history,
                 state=self.state,
                 directive=directive,
-                memory_context=mem_ctx,
+                memory_context=self.memory_context,
             )
             return obj.text, obj.provider
         except llm.LLMError as exc:
@@ -676,15 +643,13 @@ class SanoAssistant:
             return _offline_support(preselected=preselected), "scripted-support"
 
     def _intervention_turn(self, message, language, severity, notes,
-                           intent=None, classification_confidence=None,
-                           memory_context=""):
+                           intent=None, classification_confidence=None):
         plan = plan_intervention(
             self.state,
             self.retriever,
             intent=intent,
             classification_confidence=classification_confidence,
         )
-        mem_ctx = memory_context or self._effective_memory_context(message)
         self._last_intervention = {
             "domain": plan.domain,
             "name": plan.name(language),
@@ -730,7 +695,7 @@ class SanoAssistant:
                         history=self.history,
                         state=self.state,
                         directive=directive,
-                        memory_context=mem_ctx,
+                        memory_context=self.memory_context,
                     )
                     return obj.text, obj.provider, []
                 except llm.LLMError as exc:
@@ -759,7 +724,7 @@ class SanoAssistant:
                         "You are not ready to suggest a technique. Say briefly that "
                         f"you want to understand more first, then ask: {question}"
                     ),
-                    memory_context=mem_ctx,
+                    memory_context=self.memory_context,
                 )
                 return obj.text, obj.provider, []
             except llm.LLMError as exc:
@@ -824,16 +789,14 @@ class SanoAssistant:
                 mode="intervention",
                 state=self.state,
                 directive=directive,
-                memory_context=mem_ctx,
+                memory_context=self.memory_context,
             )
             return obj.text, obj.provider, hits
         except llm.LLMError as exc:
             self._handle_llm_error(exc, language, notes)
             return replies.intervention(language, plan, state=self.state), "scripted", []
 
-    def _directed_turn(self, message, language, mode, directive, fallback,
-                      notes=None, memory_context=""):
-        mem_ctx = memory_context or self._effective_memory_context(message)
+    def _directed_turn(self, message, language, mode, directive, fallback, notes=None):
         if self.support_generator is None:
             return fallback, "scripted"
         try:
@@ -843,7 +806,7 @@ class SanoAssistant:
                 mode=mode,
                 state=self.state,
                 directive=directive,
-                memory_context=mem_ctx,
+                memory_context=self.memory_context,
             )
             return obj.text, obj.provider
         except llm.LLMError as exc:
