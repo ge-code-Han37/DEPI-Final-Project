@@ -1,0 +1,30 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__anxiety__t5__r2__lr__country_on__balanced
+variant       : adults
+target        : Anxiety
+task          : t5 (5-class DASS severity band)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : LogisticRegression
+country       : on
+weighting     : balanced
+n_features    : 42
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q3A', 'Q5A', 'Q10A', 'Q13A', 'Q16A', 'Q17A', 'Q21A', 'Q24A', 'Q26A', 'Q31A', 'Q34A', 'Q37A', 'Q38A', 'Q42A', 'Q1A', 'Q6A', 'Q8A', 'Q11A', 'Q12A', 'Q14A', 'Q18A', 'Q22A', 'Q27A', 'Q29A', 'Q32A', 'Q33A', 'Q35A', 'Q39A']
+
+Held-out test set (n=6500)
+                  precision    recall  f1-score   support
+
+Extremely Severe       0.79      0.71      0.74      2098
+            Mild       0.15      0.28      0.19       477
+        Moderate       0.35      0.26      0.30      1195
+          Normal       0.77      0.71      0.74      1744
+          Severe       0.30      0.38      0.33       986
+
+        accuracy                           0.54      6500
+       macro avg       0.47      0.47      0.46      6500
+    weighted avg       0.58      0.54      0.56      6500
+
+Macro OvR ROC-AUC: 0.8118
+Accuracy: 0.5432   Balanced accuracy: 0.4667
+Macro F1: 0.4626   Weighted F1: 0.5586
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

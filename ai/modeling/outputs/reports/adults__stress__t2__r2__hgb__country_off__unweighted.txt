@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__stress__t2__r2__hgb__country_off__unweighted
+variant       : adults
+target        : Stress
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : HistGradientBoostingClassifier
+country       : off
+weighting     : unweighted
+n_features    : 41
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q3A', 'Q5A', 'Q10A', 'Q13A', 'Q16A', 'Q17A', 'Q21A', 'Q24A', 'Q26A', 'Q31A', 'Q34A', 'Q37A', 'Q38A', 'Q42A', 'Q2A', 'Q4A', 'Q7A', 'Q9A', 'Q15A', 'Q19A', 'Q20A', 'Q23A', 'Q25A', 'Q28A', 'Q30A', 'Q36A', 'Q40A', 'Q41A']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.89      0.91      0.90      4419
+       Normal       0.80      0.77      0.78      2081
+
+     accuracy                           0.87      6500
+    macro avg       0.85      0.84      0.84      6500
+ weighted avg       0.86      0.87      0.86      6500
+
+Macro OvR ROC-AUC: 0.9327
+Accuracy: 0.8654   Balanced accuracy: 0.8390
+Macro F1: 0.8433   Weighted F1: 0.8645
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

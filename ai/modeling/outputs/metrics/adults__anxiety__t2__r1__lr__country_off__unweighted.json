@@ -1,0 +1,107 @@
+{
+  "experiment_id": "adults__anxiety__t2__r1__lr__country_off__unweighted",
+  "variant": "adults",
+  "target": "Anxiety",
+  "task": "t2",
+  "regime": "r1",
+  "model": "lr",
+  "country": "off",
+  "weighting": "unweighted",
+  "n_features": 13,
+  "n_train": 19499,
+  "n_val": 6500,
+  "n_test": 6500,
+  "fit_seconds": 0.214,
+  "test_accuracy": 0.7392307692307692,
+  "test_balanced_accuracy": 0.5430988669068911,
+  "test_precision_macro": 0.6580143382578827,
+  "test_recall_macro": 0.5430988669068911,
+  "test_f1_macro": 0.5210663638354179,
+  "test_f1_weighted": 0.6708523654426206,
+  "test_roc_auc": 0.6487677805341008,
+  "test_n": 6500,
+  "val_accuracy": 0.7467692307692307,
+  "val_balanced_accuracy": 0.552490366045092,
+  "val_precision_macro": 0.6944993357224996,
+  "val_recall_macro": 0.552490366045092,
+  "val_f1_macro": 0.5343786856066046,
+  "val_f1_weighted": 0.6800040935654895,
+  "val_roc_auc": 0.6563614232040471,
+  "val_n": 6500,
+  "validation": {
+    "accuracy": 0.7467692307692307,
+    "balanced_accuracy": 0.552490366045092,
+    "precision_macro": 0.6944993357224996,
+    "recall_macro": 0.552490366045092,
+    "f1_macro": 0.5343786856066046,
+    "f1_weighted": 0.6800040935654895,
+    "roc_auc": 0.6563614232040471,
+    "per_class": {
+      "At-least-Mild": {
+        "precision": 0.7533822330888346,
+        "recall": 0.9720294426919033,
+        "f1-score": 0.848852157943067,
+        "support": 4755.0
+      },
+      "Normal": {
+        "precision": 0.6356164383561644,
+        "recall": 0.1329512893982808,
+        "f1-score": 0.21990521327014217,
+        "support": 1745.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        4622,
+        133
+      ],
+      [
+        1513,
+        232
+      ]
+    ],
+    "classes": [
+      "At-least-Mild",
+      "Normal"
+    ],
+    "n": 6500
+  },
+  "test": {
+    "accuracy": 0.7392307692307692,
+    "balanced_accuracy": 0.5430988669068911,
+    "precision_macro": 0.6580143382578827,
+    "recall_macro": 0.5430988669068911,
+    "f1_macro": 0.5210663638354179,
+    "f1_weighted": 0.6708523654426206,
+    "roc_auc": 0.6487677805341008,
+    "per_class": {
+      "At-least-Mild": {
+        "precision": 0.7496330125591257,
+        "recall": 0.9663582842724979,
+        "f1-score": 0.8443097271975751,
+        "support": 4756.0
+      },
+      "Normal": {
+        "precision": 0.5663956639566395,
+        "recall": 0.1198394495412844,
+        "f1-score": 0.19782300047326076,
+        "support": 1744.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        4596,
+        160
+      ],
+      [
+        1535,
+        209
+      ]
+    ],
+    "classes": [
+      "At-least-Mild",
+      "Normal"
+    ],
+    "n": 6500
+  }
+}

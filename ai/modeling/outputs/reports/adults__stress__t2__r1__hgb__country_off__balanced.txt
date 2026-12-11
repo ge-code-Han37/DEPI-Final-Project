@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__stress__t2__r1__hgb__country_off__balanced
+variant       : adults
+target        : Stress
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : HistGradientBoostingClassifier
+country       : off
+weighting     : balanced
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.74      0.61      0.67      4419
+       Normal       0.40      0.54      0.46      2081
+
+     accuracy                           0.59      6500
+    macro avg       0.57      0.58      0.56      6500
+ weighted avg       0.63      0.59      0.60      6500
+
+Macro OvR ROC-AUC: 0.6121
+Accuracy: 0.5886   Balanced accuracy: 0.5754
+Macro F1: 0.5626   Weighted F1: 0.6010
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

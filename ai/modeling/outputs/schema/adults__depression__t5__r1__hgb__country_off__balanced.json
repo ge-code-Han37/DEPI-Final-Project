@@ -1,0 +1,160 @@
+{
+  "experiment_id": "adults__depression__t5__r1__hgb__country_off__balanced",
+  "features": [
+    "age",
+    "familysize",
+    "source",
+    "education",
+    "urban",
+    "gender",
+    "engnat",
+    "hand",
+    "religion",
+    "orientation",
+    "race",
+    "voted",
+    "married"
+  ],
+  "numeric_features": [
+    "age",
+    "familysize"
+  ],
+  "categorical_features": [
+    "source",
+    "education",
+    "urban",
+    "gender",
+    "engnat",
+    "hand",
+    "religion",
+    "orientation",
+    "race",
+    "voted",
+    "married"
+  ],
+  "category_codebook": {
+    "source": {
+      "1": 1,
+      "0": 2,
+      "2": 3
+    },
+    "education": {
+      "3": 1,
+      "2": 2,
+      "4": 3,
+      "1": 4,
+      "0": 5
+    },
+    "urban": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "0": 4
+    },
+    "gender": {
+      "2": 1,
+      "1": 2,
+      "3": 3,
+      "0": 4
+    },
+    "engnat": {
+      "2": 1,
+      "1": 2,
+      "0": 3
+    },
+    "hand": {
+      "1": 1,
+      "2": 2,
+      "0": 3,
+      "3": 4
+    },
+    "religion": {
+      "4": 1,
+      "7": 2,
+      "10": 3,
+      "12": 4,
+      "2": 5,
+      "1": 6,
+      "6": 7,
+      "0": 8,
+      "3": 9,
+      "8": 10,
+      "9": 11,
+      "11": 12,
+      "5": 13
+    },
+    "orientation": {
+      "1": 1,
+      "4": 2,
+      "0": 3,
+      "2": 4,
+      "5": 5,
+      "3": 6
+    },
+    "race": {
+      "70": 1,
+      "10": 2,
+      "20": 3,
+      "60": 4,
+      "50": 5,
+      "30": 6,
+      "40": 7
+    },
+    "voted": {
+      "2": 1,
+      "1": 2,
+      "0": 3
+    },
+    "married": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "0": 4
+    }
+  },
+  "label_mapping": {
+    "task": "t5",
+    "description": "5-class DASS severity band",
+    "classes": [
+      "Extremely Severe",
+      "Mild",
+      "Moderate",
+      "Normal",
+      "Severe"
+    ],
+    "dass42_cutoffs": {
+      "Normal": "<= 9",
+      "Mild": "10-13",
+      "Moderate": "14-20",
+      "Severe": "21-27",
+      "Extremely Severe": ">= 28"
+    },
+    "target_score_column": "Depression_Score"
+  },
+  "excluded_by_design": [
+    "Age_Group",
+    "Anxiety_Level",
+    "Anxiety_Raw",
+    "Anxiety_Score",
+    "Depression_Level",
+    "Depression_Raw",
+    "Depression_Score",
+    "Stress_Level",
+    "Stress_Raw",
+    "Stress_Score",
+    "introelapse",
+    "major",
+    "screensize",
+    "surveyelapse",
+    "testelapse",
+    "uniquenetworklocation"
+  ],
+  "study_variant": "adults",
+  "intended_use": "questionnaire-based severity estimation",
+  "not_a_diagnostic_tool": true,
+  "limitations": [
+    "Ordinal self-report bands; no clinical interview or adjudication.",
+    "R2 predictors are the other two DASS subscales' items, so the model requires the respondent to have already completed DASS-42.",
+    "Subscale scores correlate r=0.67-0.80, so part of R2's skill is cross-subscale coherence rather than independent evidence."
+  ]
+}

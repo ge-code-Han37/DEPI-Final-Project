@@ -1,0 +1,23 @@
+== variant=full ==
+rows=39775  age range=[13.0, 99.0]  age missing=7
+Depression  Normal=8856  Mild=3786  Moderate=7079  Severe=6477  Extremely Severe=13577
+Anxiety     Normal=9728  Mild=2764  Moderate=7048  Severe=6113  Extremely Severe=14122
+Stress      Normal=11800  Mild=4921  Moderate=8730  Severe=8575  Extremely Severe=5749
+experiments: 12
+split full/Depression: {'train': 23865, 'val': 7955, 'test': 7955}
+[  1/12] full__depression__t5__r2__lr__country_on__balanced             acc=0.5153 f1m=0.4481 auc=0.7860 (5.002s)
+[  2/12] full__depression__t5__r2__hgb__country_on__balanced            acc=0.5184 f1m=0.4566 auc=0.7948 (8.063s)
+[  3/12] full__depression__t2__r2__lr__country_on__balanced             acc=0.8156 f1m=0.7724 auc=0.9110 (1.188s)
+[  4/12] full__depression__t2__r2__hgb__country_on__balanced            acc=0.8371 f1m=0.7899 auc=0.9127 (1.972s)
+split full/Anxiety: {'train': 23865, 'val': 7955, 'test': 7955}
+[  5/12] full__anxiety__t5__r2__lr__country_on__balanced                acc=0.5559 f1m=0.4687 auc=0.8228 (6.007s)
+[  6/12] full__anxiety__t5__r2__hgb__country_on__balanced               acc=0.5728 f1m=0.4834 auc=0.8270 (9.35s)
+[  7/12] full__anxiety__t2__r2__lr__country_on__balanced                acc=0.8426 f1m=0.8095 auc=0.9330 (1.406s)
+[  8/12] full__anxiety__t2__r2__hgb__country_on__balanced               acc=0.8569 f1m=0.8226 auc=0.9353 (1.899s)
+split full/Stress: {'train': 23865, 'val': 7955, 'test': 7955}
+[  9/12] full__stress__t5__r2__lr__country_on__balanced                 acc=0.5487 f1m=0.5242 auc=0.8416 (5.512s)
+[ 10/12] full__stress__t5__r2__hgb__country_on__balanced                acc=0.5503 f1m=0.5284 auc=0.8432 (7.078s)
+[ 11/12] full__stress__t2__r2__lr__country_on__balanced                 acc=0.8463 f1m=0.8269 auc=0.9328 (1.429s)
+[ 12/12] full__stress__t2__r2__hgb__country_on__balanced                acc=0.8558 f1m=0.8347 auc=0.9341 (1.947s)
+wrote metrics_full.csv (12 rows)
+done in 81.8s; failures=0

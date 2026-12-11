@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__anxiety__t2__r1__hgb__country_off__unweighted
+variant       : adults
+target        : Anxiety
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : HistGradientBoostingClassifier
+country       : off
+weighting     : unweighted
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.75      0.95      0.84      4756
+       Normal       0.52      0.15      0.24      1744
+
+     accuracy                           0.73      6500
+    macro avg       0.64      0.55      0.54      6500
+ weighted avg       0.69      0.73      0.68      6500
+
+Macro OvR ROC-AUC: 0.6420
+Accuracy: 0.7349   Balanced accuracy: 0.5512
+Macro F1: 0.5391   Weighted F1: 0.6783
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

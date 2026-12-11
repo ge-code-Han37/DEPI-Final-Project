@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__depression__t2__r1__hgb__country_on__unweighted
+variant       : adults
+target        : Depression
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : HistGradientBoostingClassifier
+country       : on
+weighting     : unweighted
+n_features    : 14
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.77      0.98      0.86      4940
+       Normal       0.47      0.06      0.10      1560
+
+     accuracy                           0.76      6500
+    macro avg       0.62      0.52      0.48      6500
+ weighted avg       0.70      0.76      0.68      6500
+
+Macro OvR ROC-AUC: 0.6214
+Accuracy: 0.7583   Balanced accuracy: 0.5180
+Macro F1: 0.4801   Weighted F1: 0.6778
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

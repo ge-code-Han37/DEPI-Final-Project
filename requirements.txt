@@ -1,0 +1,12 @@
+# SANO AI components — core (all verified working in this project)
+numpy==2.3.4
+pandas==2.3.3
+scikit-learn==1.7.2          # HistGradientBoosting class_weight; pinned for pickle compat
+joblib==1.5.2
+pypdf>=5.0                 # PDF text extraction for the knowledge base
+requests>=2.31             # OpenAI-compatible LLM client
+
+# Optional
+# matplotlib>=3.8          # confusion-matrix PNGs (CSV is always written)
+# sentence-transformers>=3.0 + faiss-cpu   # SANO_RETRIEVER=minilm backend
+# torch, transformers, accelerate, bitsandbytes  # LocalTransformersClient (Qwen3-4B)

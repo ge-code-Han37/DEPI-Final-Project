@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__depression__t2__r1__lr__country_off__balanced
+variant       : adults
+target        : Depression
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : LogisticRegression
+country       : off
+weighting     : balanced
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.82      0.61      0.70      4940
+       Normal       0.31      0.57      0.41      1560
+
+     accuracy                           0.60      6500
+    macro avg       0.57      0.59      0.55      6500
+ weighted avg       0.70      0.60      0.63      6500
+
+Macro OvR ROC-AUC: 0.6169
+Accuracy: 0.5982   Balanced accuracy: 0.5885
+Macro F1: 0.5508   Weighted F1: 0.6266
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

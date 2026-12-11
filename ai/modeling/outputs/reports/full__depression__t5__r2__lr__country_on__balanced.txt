@@ -1,0 +1,30 @@
+SANO / DASS-42 experiment report
+experiment_id : full__depression__t5__r2__lr__country_on__balanced
+variant       : full
+target        : Depression
+task          : t5 (5-class DASS severity band)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : LogisticRegression
+country       : on
+weighting     : balanced
+n_features    : 42
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q2A', 'Q4A', 'Q7A', 'Q9A', 'Q15A', 'Q19A', 'Q20A', 'Q23A', 'Q25A', 'Q28A', 'Q30A', 'Q36A', 'Q40A', 'Q41A', 'Q1A', 'Q6A', 'Q8A', 'Q11A', 'Q12A', 'Q14A', 'Q18A', 'Q22A', 'Q27A', 'Q29A', 'Q32A', 'Q33A', 'Q35A', 'Q39A']
+
+Held-out test set (n=7955)
+                  precision    recall  f1-score   support
+
+Extremely Severe       0.75      0.68      0.71      2716
+            Mild       0.21      0.31      0.25       757
+        Moderate       0.32      0.27      0.30      1416
+          Normal       0.68      0.71      0.69      1771
+          Severe       0.29      0.30      0.29      1295
+
+        accuracy                           0.52      7955
+       macro avg       0.45      0.45      0.45      7955
+    weighted avg       0.53      0.52      0.52      7955
+
+Macro OvR ROC-AUC: 0.7860
+Accuracy: 0.5153   Balanced accuracy: 0.4525
+Macro F1: 0.4481   Weighted F1: 0.5209
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

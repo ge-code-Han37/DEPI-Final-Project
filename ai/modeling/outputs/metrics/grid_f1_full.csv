@@ -1,0 +1,11 @@
+regime,,r2,r2
+model,,hgb,lr
+country,,on,on
+weighting,,balanced,balanced
+target,task,,
+Anxiety,t2,0.823,0.809
+Anxiety,t5,0.483,0.469
+Depression,t2,0.79,0.772
+Depression,t5,0.457,0.448
+Stress,t2,0.835,0.827
+Stress,t5,0.528,0.524

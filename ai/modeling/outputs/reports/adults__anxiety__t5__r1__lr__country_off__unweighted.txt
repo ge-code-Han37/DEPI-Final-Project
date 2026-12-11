@@ -1,0 +1,30 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__anxiety__t5__r1__lr__country_off__unweighted
+variant       : adults
+target        : Anxiety
+task          : t5 (5-class DASS severity band)
+regime        : r1 (demographic-only baseline)
+model         : LogisticRegression
+country       : off
+weighting     : unweighted
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+                  precision    recall  f1-score   support
+
+Extremely Severe       0.39      0.78      0.52      2098
+            Mild       0.00      0.00      0.00       477
+        Moderate       0.00      0.00      0.00      1195
+          Normal       0.40      0.51      0.44      1744
+          Severe       0.20      0.00      0.00       986
+
+        accuracy                           0.39      6500
+       macro avg       0.20      0.26      0.19      6500
+    weighted avg       0.26      0.39      0.29      6500
+
+Macro OvR ROC-AUC: 0.5704
+Accuracy: 0.3889   Balanced accuracy: 0.2582
+Macro F1: 0.1927   Weighted F1: 0.2864
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

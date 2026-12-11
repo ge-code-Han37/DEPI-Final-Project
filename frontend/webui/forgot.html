@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reset your password — Sano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<main class="flex-1 w-full flex flex-col items-center justify-center px-margin-mobile md:px-margin py-space-xl relative overflow-hidden">
+  <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[520px] bg-secondary-fixed/35 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="absolute top-48 -right-24 w-80 h-80 bg-primary-fixed-dim/20 rounded-full blur-2xl pointer-events-none -z-10"></div>
+
+  <div class="w-full max-w-[620px] mx-auto">
+    <div class="mb-space-md flex items-center justify-between gap-space-sm px-space-xs">
+      <a class="inline-flex items-center gap-space-xs text-secondary hover:text-primary transition-colors font-label-lg text-label-lg group" href="/signin">
+        <span class="material-symbols-outlined text-body-lg font-body-lg group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+        <span>Back to Sign In</span>
+      </a>
+      <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-outline px-space-sm py-0.5 rounded-full bg-surface-container-low whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+        Secure Reset
+      </span>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl shadow-[0_12px_36px_-6px_rgba(22,78,73,0.08),0_4px_16px_rgba(22,78,73,0.03)] p-6 sm:p-12 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-44 h-44 rounded-full bg-secondary-container/40 pointer-events-none"></div>
+      <div class="flex flex-col items-center text-center relative z-10">
+        <div class="relative mb-space-lg">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-surface-container-low p-2 shadow-sm flex items-center justify-center">
+            <img alt="Sano logo" class="w-full h-full object-contain" src="/static/logo.png"/>
+          </div>
+          <div class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined text-body-sm font-body-sm">lock_reset</span>
+          </div>
+        </div>
+        <span class="font-label-md text-label-md text-secondary tracking-wider uppercase mb-space-xs">Account Recovery</span>
+        <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-space-sm">Reset your password.</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-[440px] leading-relaxed mb-space-xl">Enter the email associated with your Sano account and we'll send a secure password reset link.</p>
+
+        <form class="w-full text-left flex flex-col gap-space-lg" id="reset-form" novalidate>
+          <div class="flex flex-col gap-space-xs">
+            <label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="recovery-email">
+              <span>Email address</span>
+              <span class="font-body-sm text-body-sm text-outline">Registered email</span>
+            </label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-space-md text-outline text-headline-sm pointer-events-none">mail</span>
+              <input class="peer w-full h-14 pl-12 pr-space-lg rounded-2xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline-variant outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(71,101,84,0.22)] transition-all" id="recovery-email" placeholder="name@domain.com" required type="email" autocomplete="email"/>
+            </div>
+          </div>
+          <p id="form-error" class="hidden font-label-md text-label-md text-error bg-error-container/50 rounded-xl px-3 py-2" role="alert"></p>
+          <button class="w-full h-14 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-space-sm active:scale-[0.99] disabled:opacity-70" id="submit" type="submit">
+            <span>Send Reset Link</span>
+            <span class="material-symbols-outlined text-headline-sm">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="w-full mt-space-lg text-left hidden" id="confirmation-box">
+          <div class="rounded-2xl bg-secondary-container/50 p-space-lg flex flex-col gap-space-md">
+            <div class="flex items-start gap-space-md">
+              <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings:'FILL' 1;">mark_email_read</span>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-label-lg text-label-lg text-on-secondary-fixed mb-1 flex items-center gap-space-xs">
+                  <span>Reset request received</span>
+                  <span class="material-symbols-outlined text-body-sm text-secondary">verified</span>
+                </h4>
+                <p class="font-body-sm text-body-sm text-on-secondary-container leading-relaxed" id="confirmation-copy">
+                  If that email has a Sano account, a reset link is on its way. Check your spam folder if it doesn't appear within 2 minutes.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-xs pt-space-xs">
+              <span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-body-sm text-outline">schedule</span>
+                Link valid for 30 minutes
+              </span>
+              <button class="font-label-md text-label-md text-primary disabled:text-outline hover:text-primary-container transition-colors disabled:cursor-not-allowed inline-flex items-center gap-1" disabled id="resend-btn" type="button">
+                <span>Didn't receive it?</span>
+                <span class="underline font-bold" id="countdown-label">Resend link (54s)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full mt-space-xl pt-space-md flex flex-col gap-space-sm text-center">
+          <div class="flex items-center justify-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+            <span class="material-symbols-outlined text-body-sm text-secondary">encrypted</span>
+            <span>Reset links are single-use and expire automatically.</span>
+          </div>
+          <div class="p-space-sm rounded-xl bg-surface-container-low flex flex-wrap items-center justify-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+            <span class="material-symbols-outlined text-body-sm text-error">favorite</span>
+            <span>Need immediate emotional support? Sano Lifeline assistance is always available at</span>
+            <a class="font-label-md text-label-md text-primary underline hover:text-secondary transition-colors" href="tel:16328">16328</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-xs px-space-xs font-body-sm text-body-sm text-on-surface-variant">
+      <div class="flex items-center gap-space-xs">
+        <span class="w-2 h-2 rounded-full bg-secondary"></span>
+        <span>Hashed passwords · No account enumeration</span>
+      </div>
+      <a class="text-primary hover:underline font-label-md text-label-md" href="/signin">Return to login</a>
+    </div>
+  </div>
+</main>
+
+<footer class="w-full bg-surface-container-low py-space-lg">
+  <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+    <div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-body-sm text-secondary">verified_user</span><span>Private, encrypted session</span></div>
+    <div class="flex items-center gap-space-lg font-label-md text-label-md"><a class="hover:text-primary transition-colors" href="/">Home</a><a class="hover:text-primary transition-colors" href="/signup">Create account</a></div>
+    <div class="font-label-sm text-label-sm text-outline">© 2026 Sano Health Technologies Inc.</div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+<script>
+(function () {
+  const form = document.getElementById('reset-form');
+  const errorBox = document.getElementById('form-error');
+  const submit = document.getElementById('submit');
+  const email = document.getElementById('recovery-email');
+  const confirmation = document.getElementById('confirmation-box');
+  const resend = document.getElementById('resend-btn');
+  const countdownLabel = document.getElementById('countdown-label');
+  let timer = null;
+
+  function fail(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  function startCountdown() {
+    let left = 54;
+    resend.disabled = true;
+    clearInterval(timer);
+    timer = setInterval(function () {
+      left -= 1;
+      if (left > 0) {
+        countdownLabel.textContent = 'Resend link (' + left + 's)';
+      } else {
+        clearInterval(timer);
+        countdownLabel.textContent = 'Resend now';
+        resend.disabled = false;
+      }
+    }, 1000);
+  }
+
+  async function request() {
+    const value = email.value.trim();
+    if (!value) { fail('Please enter your email address.'); return false; }
+    errorBox.classList.add('hidden');
+    submit.disabled = true;
+    submit.querySelector('span').textContent = 'Sending…';
+    try {
+      const data = await Sano.api('/api/auth/forgot', { method: 'POST', body: { email: value } });
+      confirmation.classList.remove('hidden');
+      if (data.delivery === 'console') {
+        document.getElementById('confirmation-copy').textContent =
+          'If that email has a Sano account, a reset link was created. No mail server is configured on this install, so the link is printed in the Sano server console.';
+      }
+      startCountdown();
+      return true;
+    } catch (err) {
+      fail(err.message);
+      return false;
+    } finally {
+      submit.disabled = false;
+      submit.querySelector('span').textContent = 'Send Reset Link';
+    }
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    request();
+  });
+
+  resend.addEventListener('click', function () {
+    if (resend.disabled) return;
+    countdownLabel.textContent = 'Sending…';
+    request();
+  });
+})();
+</script>
+</body>
+</html>

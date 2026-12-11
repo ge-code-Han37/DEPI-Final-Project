@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sano — Your space to feel heard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="h-20 max-w-7xl mx-auto px-margin-mobile md:px-margin flex items-center justify-between gap-gutter">
+          <a class="flex items-center gap-space-sm shrink-0" href="/">
+      <img alt="Sano logo" class="h-9 w-auto object-contain" src="/static/logo.png"/>
+      <span class="font-headline-sm text-headline-sm text-primary tracking-tight" data-ar="سانو">Sano</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-space-xl">
+      <a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#about" data-ar="من نحن">About</a>
+      <a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#how-it-works" data-ar="المزايا">Features</a>
+      <a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#privacy" data-ar="الخصوصية">Privacy</a>
+    </nav>
+    <div class="flex items-center gap-space-md">
+      <button id="lang-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold" title="Switch language">EN</button>
+      <button id="theme-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Toggle theme">
+        <span class="material-symbols-outlined text-[18px]" id="theme-icon">dark_mode</span>
+      </button>
+      <a id="nav-signin" class="hidden sm:inline-flex items-center justify-center rounded-full px-space-lg py-space-sm font-label-lg text-label-lg bg-secondary-container/50 text-on-secondary-container hover:bg-secondary-container transition-colors" href="/signin" data-ar="تسجيل الدخول">Sign In</a>
+      <a id="nav-start" class="inline-flex items-center justify-center rounded-full px-space-lg py-space-sm font-label-lg text-label-lg bg-primary text-on-primary hover:bg-primary-container transition-colors" href="/signup" data-ar="ابدأ مع سانو">Start with Sano</a>
+    </div>
+  </div>
+</header>
+
+<main class="w-full pt-20 bg-surface">
+<div class="flex flex-col w-full">
+  <!-- HERO -->
+  <section class="relative w-full overflow-hidden py-space-xl md:py-24">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full bg-secondary-container/35 blur-3xl pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto px-margin-mobile md:px-margin flex flex-col items-center text-center">
+      <div class="mb-space-lg p-space-md rounded-xl bg-surface-container-lowest/90 shadow-md">
+        <img alt="Sano logo" class="w-28 h-28 md:w-36 md:h-36 object-contain mx-auto" src="/static/logo.png"/>
+      </div>
+      <span class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md uppercase tracking-wider mb-space-lg">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">spa</span>
+        <span data-ar="رفيقك للصحة النفسية بالذكاء الاصطناعي">AI Mental Health Companion</span>
+      </span>
+      <h1 class="font-display-lg text-display-lg text-on-surface max-w-3xl mb-space-lg" data-ar="مساحتك لتشعر بأنك مسموع.">Your space to feel heard.</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-space-xl" data-ar="رفيق ذكي يسمعك ويفهمك ويدعمك خلال التحديات العاطفية في حياتك.">An intelligent companion that listens, understands, and supports you through life's emotional challenges.</p>
+      <div class="flex flex-wrap items-center justify-center gap-space-md mb-16">
+        <a id="hero-start" class="inline-flex items-center justify-center gap-space-sm rounded-full px-8 py-4 bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary-container hover:shadow-lg transition-all" href="/signup">
+          <span data-ar="ابدأ مع سانو">Start with Sano</span>
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
+        <a class="inline-flex items-center justify-center gap-space-sm rounded-full px-8 py-4 bg-secondary-container/60 text-on-secondary-container font-label-lg text-label-lg hover:bg-secondary-container transition-all" href="#how-it-works">
+          <span data-ar="اعرف المزيد">Learn More</span>
+        </a>
+      </div>
+
+      <!-- Interactive calm check-in preview -->
+      <div class="w-full max-w-3xl rounded-xl bg-surface-container-lowest p-space-lg md:p-space-xl shadow-lg text-left">
+        <div class="flex items-center justify-between gap-space-md mb-space-md">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">psychology</span>
+            </div>
+            <div>
+              <p class="font-label-lg text-label-lg text-on-surface" data-ar="سانو">Sano</p>
+              <p class="font-label-sm text-label-sm text-on-surface-variant" data-ar="دائماً هنا · مساحة خاصة">Always here · Private space</p>
+            </div>
+          </div>
+          <span class="px-space-md py-space-xs rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm" data-ar="تسجيل المزاج">Check-in</span>
+        </div>
+        <div class="rounded-lg rounded-bl-sm bg-secondary-container/45 p-space-md mb-space-md max-w-xl">
+          <p class="font-body-md text-body-md text-on-surface" data-ar="خذ نفساً بطيئاً. كيف تحمل يومك اليوم؟ يمكنك مشاركة ما شئت أو قدر ما تشعر بالراحة.">Take a slow breath. How are you carrying today? You can share as much or as little as feels comfortable.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-space-sm" id="mood-chips">
+          <button class="mood-chip px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-tertiary-fixed hover:text-on-tertiary-fixed transition-colors" data-mood="overwhelmed" data-score="30" type="button" data-ar="أشعر بالإرهاق">Feeling overwhelmed</button>
+          <button class="mood-chip px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-tertiary-fixed hover:text-on-tertiary-fixed transition-colors" data-mood="reflective" data-score="55" type="button" data-ar="أحتاج للتأمل">Need to reflect</button>
+          <button class="mood-chip px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-tertiary-fixed hover:text-on-tertiary-fixed transition-colors" data-mood="anxious" data-score="35" type="button" data-ar="أفكار قلقة">Anxious thoughts</button>
+          <button class="mood-chip px-space-md py-space-sm rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-tertiary-fixed hover:text-on-tertiary-fixed transition-colors" data-mood="grounded" data-score="80" type="button" data-ar="هادئ ومتماسك">Calm &amp; grounded</button>
+        </div>
+        <div class="hidden mt-space-md rounded-lg rounded-br-sm bg-primary text-on-primary p-space-md ml-auto max-w-lg transition-all" id="mood-response">
+          <p class="font-body-sm text-body-sm" id="mood-response-text"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="w-full bg-surface-container-low py-20 md:py-28">
+    <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin text-center">
+      <p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-md" data-ar="01 · عن سانو">01 · About Sano</p>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface leading-relaxed" data-ar="صحتك النفسية مهمة. سانو يوفر مساحة داعمة حيث يمكنك التعبير عن أفكارك، واستكشاف مشاعرك، والعثور على إرشادات عملية متى ما احتجتها.">Your mental well-being matters. Sano provides a supportive space where you can express your thoughts, explore your feelings, and find practical guidance whenever you need it.</h2>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="w-full py-20 md:py-28" id="how-it-works">
+    <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-lg mb-14">
+        <div>
+          <p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-sm" data-ar="02 · كيف يعمل">02 · How It Works</p>
+          <h2 class="font-headline-lg text-headline-lg text-on-surface" data-ar="دعم لطيف في ثلاث خطوات بسيطة">Gentle support in three simple steps</h2>
+        </div>
+                  <p class="font-body-md text-body-md text-on-surface-variant max-w-md" data-ar="مصمم ليشعر ببطء وطبيعة، متى ما كان لديك دقيقتان أو عشية للتأمل.">Designed to feel unhurried and natural, whether you have two minutes or an evening to reflect.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-space-lg">
+              <span class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined">chat_bubble</span></span>
+              <span class="font-label-lg text-label-lg text-outline">01</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="تحدث بحرية">Talk Freely</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant" data-ar="عبّر عمّا يدور في ذهنك في مساحة هادئة خالية من الأحكام.">Express what's on your mind in a calm, judgment-free space.</p>
+          </div>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-space-lg">
+              <span class="w-12 h-12 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center"><span class="material-symbols-outlined">favorite</span></span>
+              <span class="font-label-lg text-label-lg text-outline">02</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="احصل على فهم">Get Understanding</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant" data-ar="سانو يسمع بتعاطف ويتعرف على الأنماط العاطفية.">Sano listens with empathy and recognizes emotional patterns.</p>
+          </div>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-space-lg">
+              <span class="w-12 h-12 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined">trending_up</span></span>
+              <span class="font-label-lg text-label-lg text-outline">03</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="جد الدعم">Find Support</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant" data-ar="استلم استراتيجيات عملية للتكيف وتتبع رفاهيتك مع مرور الوقت.">Receive practical coping strategies and track your well-being over time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="w-full bg-surface-container-low py-20 md:py-28">
+    <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-sm" data-ar="03 · المزايا">03 · Features</p>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface mb-space-md" data-ar="مصمم بعناية من أجل وضوح عاطفي">Thoughtfully built for emotional clarity</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant" data-ar="كل تفاعل متجذر في الاستماع بتعاطف وتأمل مبني على الأدلة.">Every interaction is grounded in compassionate listening and evidence-informed reflection.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="w-11 h-11 rounded-full bg-secondary-container/70 text-primary flex items-center justify-center mb-space-lg"><span class="material-symbols-outlined">volunteer_activism</span></div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="دعم عاطفي بالذكاء الاصطناعي">AI-powered emotional support</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="متاح متى ما احتجت إلى ثابتة و empathetic—day or night, without waiting rooms.">Available whenever you need a steady, empathetic presence—day or night, without waiting rooms.</p>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="w-11 h-11 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center mb-space-lg"><span class="material-symbols-outlined">forum</span></div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="محادثات طبيعية">Natural conversations</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="تحدث أو اكتب بأسلوبك الخاص. سانو يجيب بحرارة ودقة وبدون scripts robotic.">Speak or type in your own words. Sano responds with warmth, nuance, and zero robotic scripts.</p>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="w-11 h-11 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center mb-space-lg"><span class="material-symbols-outlined">neurology</span></div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="مساعدة مدركة للسياق">Context-aware assistance</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="يتذكر ما يهمك across sessions so you never have to start from scratch.">Remembers what matters to you across sessions so you never have to start from scratch.</p>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="w-11 h-11 rounded-full bg-secondary-container/70 text-primary flex items-center justify-center mb-space-lg"><span class="material-symbols-outlined">self_improvement</span></div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="إدارة التوتر">Stress management</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="تنفس موجه، تمارين grounding، وإعادة صياغة لطيفة when moments feel heavy.">Guided breathing, grounding exercises, and gentle reframing when moments feel heavy.</p>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="w-11 h-11 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center mb-space-lg"><span class="material-symbols-outlined">eco</span></div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="استراتيجيات تكيف مخصصة">Personalized coping strategies</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="أدوات عملية ومخصصة adapted to your energy, triggers, and daily rhythm.">Practical, tailored tools adapted to your energy, triggers, and daily rhythm.</p>
+        </div>
+        <div class="w-full rounded-xl bg-surface-container-lowest p-space-xl shadow-soft hover:shadow-lift transition-all">
+          <div class="flex items-center justify-between mb-space-lg">
+            <div class="w-11 h-11 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined">insights</span></div>
+            <svg aria-hidden="true" class="w-20 h-8 text-primary" fill="none" viewBox="0 0 80 32" xmlns="http://www.w3.org/2000/svg"><path d="M2 24C12 24 16 14 26 16C36 18 42 8 52 10C62 12 68 4 78 6" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path></svg>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-sm" data-ar="رؤى تقدم الصحة النفسية">Mental well-being progress insights</h3>
+          <p class="font-body-md text-body-md text-on-surface-variant" data-ar="لاحظ الاتجاهات العاطفية over weeks and months with calm, easy-to-read reflections.">Spot emotional trends over weeks and months with calm, easy-to-read reflections.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section id="privacy" class="w-full py-20 md:py-28">
+    <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin">
+      <div class="rounded-xl bg-primary-container text-on-primary p-space-xl md:p-14 shadow-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+          <div class="lg:col-span-7">
+            <span class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-on-primary/10 text-primary-fixed font-label-md text-label-md uppercase tracking-wider mb-space-lg">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">verified_user</span>
+              <span data-ar="الخصوصية والثقة">Privacy &amp; Trust</span>
+            </span>
+            <h2 class="font-headline-lg text-headline-lg text-on-primary mb-space-md" data-ar=" thoughts belong to you. Always.">Your thoughts belong to you. Always.</h2>
+            <p class="font-body-lg text-body-lg text-on-primary-container mb-space-lg" data-ar="We built Sano with a privacy-first architecture so you can speak openly without hesitation. Your conversations are never sold, shared with advertisers, or used to train public models.">We built Sano with a privacy-first architecture so you can speak openly without hesitation. Your conversations are never sold, shared with advertisers, or used to train public models.</p>
+            <p class="font-body-sm text-body-sm text-on-primary-container/90">Note: Sano is an AI mental health support companion designed for emotional reflection and everyday coping—it is not a medical diagnostic tool or a replacement for licensed clinical care.</p>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-1 gap-space-md">
+            <div class="rounded-lg bg-on-primary/10 p-space-lg flex items-start gap-space-md">
+              <span class="material-symbols-outlined text-primary-fixed shrink-0">lock</span>
+              <div><h3 class="font-label-lg text-label-lg text-on-primary mb-space-xs">Private by default</h3><p class="font-body-sm text-body-sm text-on-primary-container">Every account owns its history; no one else can open it.</p></div>
+            </div>
+            <div class="rounded-lg bg-on-primary/10 p-space-lg flex items-start gap-space-md">
+              <span class="material-symbols-outlined text-primary-fixed shrink-0">shield</span>
+              <div><h3 class="font-label-lg text-label-lg text-on-primary mb-space-xs">Zero data selling</h3><p class="font-body-sm text-body-sm text-on-primary-container">No ads, no data brokers, and complete export or deletion control.</p></div>
+            </div>
+            <div class="rounded-lg bg-on-primary/10 p-space-lg flex items-start gap-space-md">
+              <span class="material-symbols-outlined text-primary-fixed shrink-0">policy</span>
+              <div><h3 class="font-label-lg text-label-lg text-on-primary mb-space-xs">Built for care</h3><p class="font-body-sm text-body-sm text-on-primary-container">Hashed passwords, private sessions, and crisis-aware safety rules.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="w-full bg-surface-container-low py-20 md:py-28" id="start">
+    <div class="max-w-3xl mx-auto px-margin-mobile md:px-margin text-center">
+      <h2 class="font-display-lg text-display-lg text-on-surface mb-space-lg" data-ar="You don't have to figure everything out alone.">You don't have to figure everything out alone.</h2>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mb-space-xl" data-ar="Begin a quiet, supportive conversation with Sano today.">Begin a quiet, supportive conversation with Sano today.</p>
+      <a id="cta-start" class="inline-flex items-center justify-center gap-space-sm rounded-full px-10 py-4 bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary-container hover:shadow-lg transition-all" href="/signup">
+        <span data-ar="Start Your Journey">Start Your Journey</span>
+        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      </a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="w-full bg-surface-container-low py-space-xl">
+  <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin flex flex-col md:flex-row items-center justify-between gap-space-lg">
+    <a class="flex items-center gap-space-sm" href="/">
+      <img alt="Sano logo" class="h-8 w-auto object-contain" src="/static/logo.png"/>
+      <span class="font-headline-sm text-headline-sm text-primary">Sano</span>
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-space-lg">
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#about">About</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#how-it-works">Features</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#privacy">Privacy Policy</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/signin">Sign In</a>
+      <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/signup">Create Account</a>
+    </nav>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 Sano Health Inc. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+<script src="/static/chatbot.js"></script>
+<script>
+(function () {
+  const responses = {
+    overwhelmed: "It makes complete sense to feel that way when a lot is happening at once. Would you like to break things down into one small step together?",
+    reflective: "Taking a quiet moment to check in with yourself is a meaningful habit. What has been lingering on your mind today?",
+    anxious: "Thank you for sharing that. Let's slow down for a moment—what feels most present for you right now?",
+    grounded: "It's wonderful to notice moments of steadiness. What helped bring you to this calm space today?"
+  };
+  const chips = document.querySelectorAll('.mood-chip');
+  const box = document.getElementById('mood-response');
+  const text = document.getElementById('mood-response-text');
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', async function () {
+      chips.forEach(function (c) {
+        c.classList.remove('bg-tertiary-fixed', 'text-on-tertiary-fixed');
+        c.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      });
+      chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      chip.classList.add('bg-tertiary-fixed', 'text-on-tertiary-fixed');
+      const mood = chip.getAttribute('data-mood');
+      text.textContent = responses[mood] || "";
+      box.classList.remove('hidden');
+      try {
+        await Sano.api('/api/mood', { method: 'POST', body: { mood: mood, score: Number(chip.dataset.score) } });
+        Sano.toast('Check-in saved to your dashboard.');
+      } catch (err) {
+        if (err.status === 401) {
+          text.textContent = responses[mood] + " Create a free account to keep this check-in and see your progress.";
+        }
+      }
+    });
+  });
+
+  // Signed-in visitors get straight into their sanctuary.
+  Sano.api('/api/me').then(function () {
+    ['nav-start', 'hero-start', 'cta-start'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) { el.href = '/chat'; }
+    });
+    document.querySelectorAll('#hero-start span:first-child, #cta-start span:first-child').forEach(function (el) {
+      el.textContent = 'Open Sano';
+    });
+    const nav = document.getElementById('nav-start');
+    if (nav) { nav.textContent = 'Open Sano'; }
+    document.getElementById('nav-signin').classList.add('hidden');
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

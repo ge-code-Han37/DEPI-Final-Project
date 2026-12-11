@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign in — Sano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<main class="flex-1 w-full flex flex-col items-center justify-center px-margin-mobile md:px-margin py-space-xl relative overflow-hidden">
+  <div class="absolute w-[560px] h-[560px] rounded-full bg-secondary-container/30 blur-3xl -top-24 pointer-events-none -z-10"></div>
+  <div class="absolute w-[440px] h-[440px] rounded-full bg-primary-fixed-dim/20 blur-2xl top-1/2 -right-24 pointer-events-none -z-10"></div>
+
+  <div class="w-full max-w-[480px] mx-auto">
+    <div class="bg-surface-container-lowest rounded-xl shadow-soft px-space-xl py-space-xl sm:px-10 sm:py-12 transition-all">
+      <div class="flex flex-col items-center text-center">
+        <div class="relative group">
+          <div class="w-20 h-20 rounded-full p-1 bg-surface-container-low flex items-center justify-center shadow-sm overflow-hidden">
+            <img alt="Sano logo" class="w-full h-full object-contain" src="/static/logo.png"/>
+          </div>
+          <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+            <span class="material-symbols-outlined text-[14px]">shield</span>
+          </div>
+        </div>
+        <h1 class="mt-space-md font-headline-md text-headline-md text-primary tracking-tight">Welcome back to Sano.</h1>
+        <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant max-w-[340px] leading-relaxed">Return to your private, judgment-free conversational sanctuary.</p>
+      </div>
+
+      <form class="mt-space-xl flex flex-col gap-space-md" id="signin-form" novalidate>
+        <div class="flex flex-col gap-space-xs text-left">
+          <label class="font-label-md text-label-md text-on-surface flex items-center justify-between" for="email">
+            <span>Email address</span>
+            <span class="font-label-sm text-label-sm text-outline font-normal">Encrypted</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-outline">
+              <span class="material-symbols-outlined text-[20px]">mail</span>
+            </div>
+            <input class="w-full pl-11 pr-space-md py-3.5 bg-surface-container-lowest text-on-surface rounded-DEFAULT shadow-[0_1px_3px_rgba(22,78,73,0.04)] placeholder:text-outline-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:bg-surface-bright transition-all" id="email" name="email" placeholder="elena@example.com" required type="email"/>
+          </div>
+        </div>
+        <div class="flex flex-col gap-space-xs text-left">
+          <label class="font-label-md text-label-md text-on-surface" for="password">Password</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-outline">
+              <span class="material-symbols-outlined text-[20px]">lock</span>
+            </div>
+            <input class="w-full pl-11 pr-12 py-3.5 bg-surface-container-lowest text-on-surface rounded-DEFAULT shadow-[0_1px_3px_rgba(22,78,73,0.04)] placeholder:text-outline-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:bg-surface-bright transition-all" id="password" name="password" placeholder="••••••••••••" required type="password"/>
+            <button aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-space-md flex items-center text-outline hover:text-primary transition-colors focus:outline-none" id="toggle-password" type="button">
+              <span class="material-symbols-outlined text-[20px]" id="eye-icon">visibility</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-space-xs cursor-pointer select-none group">
+            <input class="sr-only peer" id="remember" name="remember" type="checkbox" checked/>
+            <div class="w-4 h-4 rounded-sm bg-surface-container flex items-center justify-center text-on-primary transition-colors peer-checked:bg-primary">
+              <span class="material-symbols-outlined text-[14px] opacity-0 peer-checked:opacity-100 transition-opacity">check</span>
+            </div>
+            <span class="font-label-md text-label-md text-on-surface-variant group-hover:text-on-surface transition-colors">Remember me for 30 days</span>
+          </label>
+          <a class="font-label-md text-label-md text-primary hover:text-primary-container underline-offset-4 hover:underline transition-all" href="/forgot-password">Forgot password?</a>
+        </div>
+        <p id="form-error" class="hidden font-label-md text-label-md text-error bg-error-container/50 rounded-xl px-3 py-2" role="alert"></p>
+        <button id="submit" class="w-full mt-2 py-3.5 px-6 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary transition-all duration-200 flex items-center justify-center gap-space-sm group" type="submit">
+          <span>Sign In to Sano</span>
+          <span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+        </button>
+      </form>
+
+      <div class="relative my-space-lg flex items-center justify-center">
+        <div class="w-full h-px bg-surface-variant"></div>
+        <span class="absolute px-space-sm bg-surface-container-lowest font-label-sm text-label-sm text-outline uppercase tracking-wider">or continue with</span>
+      </div>
+      <a href="/signup" class="w-full py-3 px-space-md rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-space-sm shadow-sm transition-all duration-150">
+        <span class="material-symbols-outlined text-[18px] text-secondary">person_add</span>
+        <span>Create a new account</span>
+      </a>
+      <div class="mt-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
+        <span>Don't have an account?</span>
+        <a class="ml-1 font-label-md text-label-md text-primary font-semibold hover:underline" href="/signup">Create an account</a>
+      </div>
+    </div>
+
+    <div class="mt-space-lg px-space-md py-space-sm rounded-lg bg-surface-container-low text-center flex flex-col items-center gap-space-xs text-on-surface-variant shadow-sm">
+      <div class="flex items-center gap-space-xs font-label-md text-label-md text-secondary">
+        <span class="material-symbols-outlined text-[16px]">verified</span>
+        <span>Safe &amp; Protected Sanctuary</span>
+      </div>
+      <p class="font-label-sm text-label-sm text-outline leading-tight text-center">Hashed credentials • Private conversations • Never sold or used for public model training</p>
+    </div>
+    <div class="mt-space-md text-center">
+      <p class="font-body-sm text-body-sm text-on-surface-variant/90">In crisis? <a class="text-error font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity" href="tel:16328">Call 16328</a><span class="text-outline"> for free, confidential 24/7 mental health support (ambulance 123 for immediate danger).</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="w-full bg-surface-container-low py-space-lg">
+  <div class="max-w-7xl mx-auto px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+    <div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-body-sm text-secondary">verified_user</span><span>Private, encrypted session</span></div>
+    <div class="flex items-center gap-space-lg font-label-md text-label-md"><a class="hover:text-primary transition-colors" href="/">Home</a><a class="hover:text-primary transition-colors" href="/signup">Create account</a></div>
+    <div class="font-label-sm text-label-sm text-outline">© 2026 Sano Health Technologies Inc.</div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+<script>
+(function () {
+  const form = document.getElementById('signin-form');
+  const errorBox = document.getElementById('form-error');
+  const submit = document.getElementById('submit');
+  const toggle = document.getElementById('toggle-password');
+  const password = document.getElementById('password');
+  const eye = document.getElementById('eye-icon');
+
+  toggle.addEventListener('click', function () {
+    const hidden = password.getAttribute('type') === 'password';
+    password.setAttribute('type', hidden ? 'text' : 'password');
+    eye.textContent = hidden ? 'visibility_off' : 'visibility';
+  });
+
+  if (new URLSearchParams(window.location.search).get('reset') === '1') {
+    Sano.toast('Password updated. Sign in with your new password.');
+    history.replaceState(null, '', '/signin');
+  }
+
+  function fail(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    errorBox.classList.add('hidden');
+    submit.disabled = true;
+    submit.querySelector('span').textContent = 'Signing in…';
+    try {
+      const data = await Sano.api('/api/auth/login', {
+        method: 'POST',
+        body: {
+          email: document.getElementById('email').value.trim(),
+          password: password.value,
+          remember: document.getElementById('remember').checked
+        }
+      });
+      const done = data.profile && data.profile.onboarding_complete;
+      window.location.href = done ? '/chat' : '/onboarding/support';
+    } catch (err) {
+      fail(err.message);
+      submit.disabled = false;
+      submit.querySelector('span').textContent = 'Sign In to Sano';
+    }
+  });
+})();
+</script>
+</body>
+</html>

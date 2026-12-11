@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : full__depression__t2__r2__hgb__country_on__balanced
+variant       : full
+target        : Depression
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : HistGradientBoostingClassifier
+country       : on
+weighting     : balanced
+n_features    : 42
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q2A', 'Q4A', 'Q7A', 'Q9A', 'Q15A', 'Q19A', 'Q20A', 'Q23A', 'Q25A', 'Q28A', 'Q30A', 'Q36A', 'Q40A', 'Q41A', 'Q1A', 'Q6A', 'Q8A', 'Q11A', 'Q12A', 'Q14A', 'Q18A', 'Q22A', 'Q27A', 'Q29A', 'Q32A', 'Q33A', 'Q35A', 'Q39A']
+
+Held-out test set (n=7955)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.94      0.84      0.89      6184
+       Normal       0.60      0.82      0.69      1771
+
+     accuracy                           0.84      7955
+    macro avg       0.77      0.83      0.79      7955
+ weighted avg       0.86      0.84      0.85      7955
+
+Macro OvR ROC-AUC: 0.9127
+Accuracy: 0.8371   Balanced accuracy: 0.8293
+Macro F1: 0.7899   Weighted F1: 0.8451
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

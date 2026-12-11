@@ -1,0 +1,30 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__stress__t5__r2__lr__country_on__unweighted
+variant       : adults
+target        : Stress
+task          : t5 (5-class DASS severity band)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : LogisticRegression
+country       : on
+weighting     : unweighted
+n_features    : 42
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q3A', 'Q5A', 'Q10A', 'Q13A', 'Q16A', 'Q17A', 'Q21A', 'Q24A', 'Q26A', 'Q31A', 'Q34A', 'Q37A', 'Q38A', 'Q42A', 'Q2A', 'Q4A', 'Q7A', 'Q9A', 'Q15A', 'Q19A', 'Q20A', 'Q23A', 'Q25A', 'Q28A', 'Q30A', 'Q36A', 'Q40A', 'Q41A']
+
+Held-out test set (n=6500)
+                  precision    recall  f1-score   support
+
+Extremely Severe       0.67      0.65      0.66       836
+            Mild       0.30      0.03      0.06       828
+        Moderate       0.43      0.51      0.47      1429
+          Normal       0.71      0.86      0.78      2081
+          Severe       0.51      0.52      0.51      1326
+
+        accuracy                           0.58      6500
+       macro avg       0.52      0.52      0.50      6500
+    weighted avg       0.55      0.58      0.55      6500
+
+Macro OvR ROC-AUC: 0.8495
+Accuracy: 0.5828   Balanced accuracy: 0.5156
+Macro F1: 0.4959   Weighted F1: 0.5490
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

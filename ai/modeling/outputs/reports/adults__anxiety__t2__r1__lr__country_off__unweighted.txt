@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__anxiety__t2__r1__lr__country_off__unweighted
+variant       : adults
+target        : Anxiety
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : LogisticRegression
+country       : off
+weighting     : unweighted
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.75      0.97      0.84      4756
+       Normal       0.57      0.12      0.20      1744
+
+     accuracy                           0.74      6500
+    macro avg       0.66      0.54      0.52      6500
+ weighted avg       0.70      0.74      0.67      6500
+
+Macro OvR ROC-AUC: 0.6488
+Accuracy: 0.7392   Balanced accuracy: 0.5431
+Macro F1: 0.5211   Weighted F1: 0.6709
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

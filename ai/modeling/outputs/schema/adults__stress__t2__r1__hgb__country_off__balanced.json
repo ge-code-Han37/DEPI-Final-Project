@@ -1,0 +1,154 @@
+{
+  "experiment_id": "adults__stress__t2__r1__hgb__country_off__balanced",
+  "features": [
+    "age",
+    "familysize",
+    "source",
+    "education",
+    "urban",
+    "gender",
+    "engnat",
+    "hand",
+    "religion",
+    "orientation",
+    "race",
+    "voted",
+    "married"
+  ],
+  "numeric_features": [
+    "age",
+    "familysize"
+  ],
+  "categorical_features": [
+    "source",
+    "education",
+    "urban",
+    "gender",
+    "engnat",
+    "hand",
+    "religion",
+    "orientation",
+    "race",
+    "voted",
+    "married"
+  ],
+  "category_codebook": {
+    "source": {
+      "0": 1,
+      "1": 2,
+      "2": 3
+    },
+    "education": {
+      "3": 1,
+      "2": 2,
+      "4": 3,
+      "0": 4,
+      "1": 5
+    },
+    "urban": {
+      "1": 1,
+      "3": 2,
+      "2": 3,
+      "0": 4
+    },
+    "gender": {
+      "2": 1,
+      "1": 2,
+      "0": 3,
+      "3": 4
+    },
+    "engnat": {
+      "2": 1,
+      "1": 2,
+      "0": 3
+    },
+    "hand": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "0": 4
+    },
+    "religion": {
+      "10": 1,
+      "7": 2,
+      "3": 3,
+      "2": 4,
+      "6": 5,
+      "0": 6,
+      "1": 7,
+      "12": 8,
+      "4": 9,
+      "8": 10,
+      "11": 11,
+      "5": 12,
+      "9": 13
+    },
+    "orientation": {
+      "1": 1,
+      "5": 2,
+      "2": 3,
+      "0": 4,
+      "3": 5,
+      "4": 6
+    },
+    "race": {
+      "10": 1,
+      "60": 2,
+      "70": 3,
+      "30": 4,
+      "20": 5,
+      "50": 6,
+      "40": 7
+    },
+    "voted": {
+      "2": 1,
+      "1": 2,
+      "0": 3
+    },
+    "married": {
+      "1": 1,
+      "0": 2,
+      "2": 3,
+      "3": 4
+    }
+  },
+  "label_mapping": {
+    "task": "t2",
+    "description": "binary: Normal vs at-least-Mild",
+    "classes": [
+      "At-least-Mild",
+      "Normal"
+    ],
+    "dass42_cutoffs": {
+      "Normal": "<= 14",
+      "At-least-Mild": ">= 15"
+    },
+    "target_score_column": "Stress_Score"
+  },
+  "excluded_by_design": [
+    "Age_Group",
+    "Anxiety_Level",
+    "Anxiety_Raw",
+    "Anxiety_Score",
+    "Depression_Level",
+    "Depression_Raw",
+    "Depression_Score",
+    "Stress_Level",
+    "Stress_Raw",
+    "Stress_Score",
+    "introelapse",
+    "major",
+    "screensize",
+    "surveyelapse",
+    "testelapse",
+    "uniquenetworklocation"
+  ],
+  "study_variant": "adults",
+  "intended_use": "questionnaire-based severity estimation",
+  "not_a_diagnostic_tool": true,
+  "limitations": [
+    "Ordinal self-report bands; no clinical interview or adjudication.",
+    "R2 predictors are the other two DASS subscales' items, so the model requires the respondent to have already completed DASS-42.",
+    "Subscale scores correlate r=0.67-0.80, so part of R2's skill is cross-subscale coherence rather than independent evidence."
+  ]
+}

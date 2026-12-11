@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sano — AI Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
+<aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 hidden lg:flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+  <div class="flex flex-col h-full overflow-hidden">
+    <div class="h-16 px-6 flex items-center justify-between shrink-0">
+      <a class="flex items-center gap-3" href="/">
+        <img alt="Sano logo" class="h-8 w-auto object-contain" src="/static/logo.png"/>
+        <span class="font-headline-sm text-headline-sm text-primary tracking-tight font-semibold">Sano</span>
+      </a>
+      <a href="/dashboard" aria-label="Well-being dashboard" class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[20px]">spa</span>
+      </a>
+    </div>
+    <div class="px-4 pt-2 pb-4 space-y-3 shrink-0">
+      <button id="new-chat" class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-container px-4 py-3 rounded-full font-label-lg text-label-lg transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">add</span><span data-ar="محادثة جديدة">New Conversation</span>
+      </button>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]">search</span>
+        <input id="search-chats" class="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant pl-9 pr-4 py-2 rounded-xl font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-high transition-colors" placeholder="Search chats..." data-ar-placeholder="بحث في المحادثات..." type="text"/>
+      </div>
+    </div>
+    <div class="px-4 pb-2 shrink-0">
+      <nav class="space-y-1">
+        <a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors bg-secondary-container text-on-secondary-container font-semibold" href="/chat">
+          <span class="material-symbols-outlined text-[20px]">chat_bubble</span><span data-ar="محادثة الرفيق">AI Companion Chat</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" href="/dashboard">
+          <span class="material-symbols-outlined text-[20px]">spa</span><span data-ar="لوحة Well-Being">Well-Being Dashboard</span>
+        </a>
+      </nav>
+    </div>
+    <div class="flex-1 overflow-y-auto px-4 py-2 space-y-4" id="conversation-list">
+      <div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline" data-ar="جاري تحميل محادثاتك…">Loading your conversations…</div>
+    </div>
+    <div class="p-4 shrink-0">
+      <div class="bg-surface-container-lowest p-3 rounded-2xl flex items-center justify-between shadow-soft">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="user-avatar" class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-lg shrink-0">S</div>
+          <div class="min-w-0">
+            <div id="user-name" class="font-label-md text-label-md font-semibold text-on-surface truncate" data-ar="مساحتك">Your space</div>
+            <div class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed" data-ar="خاص">Private</div>
+          </div>
+        </div>
+        <button id="account-menu-button" aria-label="Account options" class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]">tune</span>
+        </button>
+      </div>
+      <div id="account-menu" class="hidden mt-2 bg-surface-container-lowest rounded-2xl shadow-soft overflow-hidden">
+        <a href="/dashboard" class="flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[18px]">insights</span><span data-ar="لوحة Well-Being">Well-being dashboard</span></a>
+        <a href="/api/export" class="flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[18px]">download</span><span data-ar="تصدير بياناتي">Export my data</span></a>
+        <button id="logout" class="w-full flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-error hover:bg-error-container/40 text-left"><span class="material-symbols-outlined text-[18px]">logout</span><span data-ar="تسجيل الخروج">Sign out</span></button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="lg:pl-72 min-h-screen flex flex-col">
+  <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] z-40 flex items-center justify-between px-4 md:px-8">
+    <div class="flex items-center gap-3">
+      <a href="/dashboard" class="lg:hidden flex items-center gap-2">
+        <img alt="Sano logo" class="h-7 w-auto object-contain" src="/static/logo.png"/>
+        <span class="font-headline-sm text-headline-sm text-primary font-semibold">Sano</span>
+      </a>
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed">
+        <span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
+        <span class="font-label-sm text-label-sm font-medium" data-ar="جلسة مشفرة خاصة">Private encrypted session</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="lang-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold" title="Switch language">EN</button>
+      <button id="theme-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Toggle theme">
+        <span class="material-symbols-outlined text-[18px]" id="theme-icon">dark_mode</span>
+      </button>
+      <button id="crisis-button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors font-label-sm text-label-sm font-medium">
+        <span class="material-symbols-outlined text-[16px]">sos</span><span>Crisis Resources</span>
+      </button>
+      <a href="/dashboard" class="lg:hidden w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md" id="mobile-avatar">S</a>
+      <a href="/dashboard" class="hidden lg:flex w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container items-center justify-center font-label-md" id="header-avatar">S</a>
+    </div>
+  </header>
+
+  <main class="relative pt-16 bg-surface min-h-screen">
+    <div class="w-full max-w-7xl mx-auto px-4 md:px-8 py-6">
+      <div class="bg-surface-container-lowest rounded-3xl p-4 md:p-8 shadow-soft min-h-[calc(100vh-7.5rem)] flex flex-col">
+
+        <header class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-4 border-b border-surface-container">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+              <span id="status-label" class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary" data-ar="سانو نشط">Sano Active</span>
+            </div>
+            <span id="model-chip" class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm" data-ar="سانو متعاطف">Sano Compassionate</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span><span data-ar="مساحة تأمل خاصة">Private Reflection Space</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/api/export" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high transition-colors text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm" title="Export session transcript">
+              <span class="material-symbols-outlined text-[16px]">ios_share</span><span data-ar="تصدير السجل">Export Log</span>
+            </a>
+            <a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-all font-label-sm text-label-sm font-semibold" href="tel:16328">
+              <span class="material-symbols-outlined text-[15px]">phone_in_talk</span><span data-ar="خط المساعدة: 16328">Hotline: 16328</span>
+            </a>
+          </div>
+        </header>
+
+        <div id="messages" class="flex-1 flex flex-col gap-6 pb-4 w-full max-w-4xl mx-auto"></div>
+
+        <div class="mt-3">
+          <div id="suggestions" class="flex flex-wrap items-center gap-2 pb-3"></div>
+          <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest to-transparent">
+            <div class="w-full mx-auto flex flex-col gap-2">
+              <div class="bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-lift rounded-3xl p-3 transition-all shadow-sm">
+                <div class="flex items-center gap-2 px-2 pb-2">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                    <span data-ar="المزاج: ">Mood: </span><strong class="font-semibold text-primary" id="mood-label" data-ar="تأملي">Reflective</strong>
+                  </div>
+                  <button id="change-mood" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-outline hover:text-on-surface hover:bg-surface-container transition-colors font-label-sm">
+                    <span class="material-symbols-outlined text-[15px]">add_reaction</span><span data-ar="تغيير المزاج">Change Mood</span>
+                  </button>
+                  <div class="ml-auto font-label-sm text-outline hidden sm:flex items-center gap-1">
+                                          <span class="material-symbols-outlined text-[14px]">lock</span><span data-ar="خاص · محفوظ في خزانتك">Private &amp; saved to your vault</span>
+                  </div>
+                </div>
+                <div class="px-2">
+                  <textarea id="chat-input" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none resize-none leading-relaxed max-h-40" placeholder="Message Sano… (Enter to send, Shift+Enter for new line)" data-ar-placeholder="رسالة إلى سانو… (Enter للإرسال، Shift+Enter لسطر جديد)" rows="2"></textarea>
+                </div>
+                <div class="flex items-center justify-between px-2 pt-2">
+                  <div class="flex items-center gap-1.5">
+                    <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Coping tools" id="tools-button">
+                      <span class="material-symbols-outlined text-[20px]">library_books</span>
+                    </button>
+                    <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Grounding exercise" id="breath-button">
+                      <span class="material-symbols-outlined text-[20px]">air</span>
+                    </button>
+                    <span class="h-4 w-px bg-outline-variant mx-1"></span>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md text-outline font-label-sm">
+                      <kbd class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-[11px]">↵</kbd><span data-ar="إرسال">Send</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button class="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-all active:scale-95 shadow-sm disabled:opacity-50" id="send-button" title="Send message">
+                      <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between px-4 text-outline font-label-sm">
+                <span data-ar="اضغط Enter للتأمل مع سانو">Press <kbd class="font-semibold text-on-surface-variant">Enter</kbd> to reflect with Sano</span>
+                <span data-ar="الجلسة تُحفظ تلقائياً في خزانتك الخاصة">Session auto-saves to your private vault</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+(function () {
+  const messagesEl = document.getElementById('messages');
+  const listEl = document.getElementById('conversation-list');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-button');
+  const search = document.getElementById('search-chats');
+  const suggestionsEl = document.getElementById('suggestions');
+  const moodLabel = document.getElementById('mood-label');
+
+  const MOODS = [
+    { label: 'Reflective', ar: 'تأملي', score: 55 },
+    { label: 'Overwhelmed', ar: 'مرهق', score: 30 },
+    { label: 'Anxious', ar: 'قلق', score: 35 },
+    { label: 'Calm & grounded', ar: 'هادئ ومتماسك', score: 80 },
+    { label: 'Hopeful', ar: 'متفائل', score: 72 }
+  ];
+  let moodIndex = 0;
+  let user = null;
+  let conversations = [];
+  let currentConversation = null;
+  let busy = false;
+
+  const SUGGESTIONS = [
+    { en: 'I feel overwhelmed and cannot switch off', ar: 'أشعر بالإرهاق ولا أستطيع التوقف' },
+    { en: 'Help me slow down my breathing', ar: 'ساعدني على إبطاء تنفسي' },
+    { en: 'اعمل ايه لما القلق يزيد بالليل؟', ar: 'اعمل ايه لما القلق يزيد بالليل؟' },
+    { en: 'How do I talk to a friend about this?', ar: 'كيف أتحدث مع صديق عن هذا؟' }
+  ];
+
+  function setStatus(status) {
+    const dot = document.getElementById('status-dot');
+    const label = document.getElementById('status-label');
+    const live = status === 'available';
+    dot.className = 'w-2 h-2 rounded-full ' + (live ? 'bg-secondary animate-pulse' : 'bg-error');
+    label.textContent = live ? Sano.t('Sano Active', 'سانو نشط') : Sano.t('Fallback active', 'الوضع الاحتياطي نشط');
+    label.className = 'font-label-sm text-label-sm uppercase tracking-wider font-semibold ' + (live ? 'text-secondary' : 'text-error');
+  }
+
+  function renderSources(sources) {
+    if (!sources || !sources.length) return '';
+    return '<details class="mt-2 text-label-sm text-on-surface-variant">' +
+      '<summary class="cursor-pointer">' + sources.length + ' knowledge-base sources</summary>' +
+      '<ol class="mt-1 pl-4 list-decimal space-y-1">' +
+      sources.map(function (s) { return '<li>' + Sano.esc(s.citation) + '</li>'; }).join('') +
+      '</ol></details>';
+  }
+
+  function addUserMessage(text, when) {
+    const row = document.createElement('div');
+    row.className = 'sano-fade flex justify-end items-start gap-3 pl-8 md:pl-12';
+    row.innerHTML =
+      '<div class="flex flex-col items-end gap-1.5 max-w-xl">' +
+        '<div class="bubble bg-primary text-on-primary rounded-3xl rounded-tr-md px-6 py-4 shadow-sm text-body-md font-body-md leading-relaxed whitespace-pre-wrap"></div>' +
+        '<div class="flex items-center gap-2 pr-2"><span class="font-label-sm text-outline">' + Sano.t('Delivered', 'تم الإرسال') + '</span>' +
+        '<span class="w-1 h-1 rounded-full bg-outline-variant"></span>' +
+        '<span class="font-label-sm text-outline">' + Sano.esc(when ? Sano.time(when) : '') + '</span></div>' +
+      '</div>' +
+      '<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md shrink-0 mt-1">' +
+        Sano.esc(Sano.initials(user ? user.name : 'You')) + '</div>';
+    row.querySelector('.bubble').textContent = text;
+    messagesEl.appendChild(row);
+    scrollDown();
+  }
+
+  function addAssistantMessage(message) {
+    const crisis = message.safety === 'crisis';
+    const row = document.createElement('div');
+    row.className = 'sano-fade flex justify-start items-start gap-3 pr-4 md:pr-8';
+    row.innerHTML =
+      '<div class="w-10 h-10 rounded-2xl ' + (crisis ? 'bg-error-container text-on-error-container' : 'bg-secondary-container text-primary') +
+        ' flex items-center justify-center shrink-0 shadow-sm mt-1">' +
+        (crisis ? '<span class="material-symbols-outlined text-[22px]" style="font-variation-settings:\'FILL\' 1;">health_and_safety</span>' : '<img alt="Sano" class="w-7 h-7 object-contain" src="/static/logo.png"/>') + '</div>' +
+      '<div class="flex flex-col gap-2 max-w-2xl min-w-0">' +
+        '<div class="' + (crisis
+          ? 'bg-error-container/60 text-on-error-container border border-error/20'
+          : 'bg-surface-container-low text-on-surface') +
+          ' rounded-3xl rounded-tl-md px-6 py-5 shadow-sm text-body-md font-body-md leading-relaxed sano-msg"></div>' +
+        '<div class="flex items-center justify-between px-3">' +
+          '<div class="flex items-center gap-1 text-on-surface-variant">' +
+            '<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors copy-btn" title="Copy reflection"><span class="material-symbols-outlined text-[18px]">content_copy</span></button>' +
+            '<span class="font-label-sm text-outline ml-1">' + Sano.esc(Sano.time(message.created_at)) + '</span>' +
+          '</div>' +
+          '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm">' +
+            '<span class="material-symbols-outlined text-[16px]">verified_user</span><span>' + Sano.t('Grounded in sources', 'مدعوم بمصادر') + '</span></span>' +
+        '</div></div>';
+    const body = row.querySelector('.sano-msg');
+    body.innerHTML = Sano.formatText(message.content) + renderSources(message.sources);
+    row.querySelector('.copy-btn').addEventListener('click', function () {
+      navigator.clipboard.writeText(message.content);
+      Sano.toast(Sano.t('Reflection copied.', 'تم نسخ التأمل.'));
+    });
+    messagesEl.appendChild(row);
+    scrollDown();
+  }
+
+  function typingRow() {
+    const row = document.createElement('div');
+    row.className = 'flex justify-start items-start gap-3';
+    row.id = 'typing-row';
+    row.innerHTML =
+      '<div class="w-10 h-10 rounded-2xl bg-secondary-container flex items-center justify-center shrink-0 mt-1">' +
+      '<img alt="Sano" class="w-7 h-7 object-contain" src="/static/logo.png"/></div>' +
+      '<div class="bg-surface-container-low rounded-3xl rounded-tl-md px-5 py-4 flex gap-1.5 items-center">' +
+      '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+    messagesEl.appendChild(row);
+    scrollDown();
+    return row;
+  }
+
+  function scrollDown() { messagesEl.scrollTop = messagesEl.scrollHeight; window.scrollTo({ top: document.body.scrollHeight }); }
+
+  function banner() {
+    return '<div class="flex items-start gap-3 p-4 rounded-2xl bg-surface-container-low text-on-surface-variant text-body-sm font-body-sm">' +
+      '<img alt="Sano" class="w-5 h-5 object-contain shrink-0 mt-0.5" src="/static/logo.png"/>' +
+      '<div class="flex-1 leading-relaxed"><span class="font-semibold text-on-surface">Safe Space Guidance:</span> ' +
+      'Sano is your gentle AI wellness companion for mindful reflection and grounding rituals. It does not replace medical diagnostics or therapy. ' +
+      'If you are in immediate distress, free confidential support is available via the <a class="font-semibold text-primary underline underline-offset-2" href="tel:16328">16328 Hotline</a>.</div></div>';
+  }
+
+  function welcome() {
+    messagesEl.innerHTML = banner() +
+      '<div class="flex flex-col items-center text-center gap-4 py-10">' +
+        '<div class="w-16 h-16 rounded-3xl bg-secondary-container flex items-center justify-center text-primary overflow-hidden">' +
+          '<img alt="Sano" class="w-12 h-12 object-contain" src="/static/logo.png"/></div>' +
+        '<h2 class="font-headline-md text-headline-md text-primary">' + Sano.greeting() + (user ? ', ' + Sano.esc(user.name.split(' ')[0]) : '') + '.</h2>' +
+        '<p class="font-body-md text-body-md text-on-surface-variant max-w-md">' + Sano.t('This is your quiet space. Share what is on your mind — in your own words, at your own pace. I will listen, ask what matters, and suggest practical next steps.', 'هذه مساحتك الهادئة. شارك ما يدور في ذهنك — بأسلوبك الخاص، على وتيرتك. سأسمعك، وأسأل عما يهم، وأقترح خطوات عملية.') + '</p>' +
+      '</div>';
+  }
+
+  function renderMessages(messages) {
+    messagesEl.innerHTML = banner();
+    if (!messages.length) {
+      messagesEl.innerHTML +=
+        '<div class="flex flex-col items-center text-center gap-4 py-10">' +
+          '<div class="w-16 h-16 rounded-3xl bg-secondary-container flex items-center justify-center text-primary overflow-hidden">' +
+            '<img alt="Sano" class="w-12 h-12 object-contain" src="/static/logo.png"/></div>' +
+          '<h2 class="font-headline-md text-headline-md text-primary">' + Sano.t('A fresh, private conversation.', 'محادثة جديدة و خاصة.') + '</h2>' +
+          '<p class="font-body-md text-body-md text-on-surface-variant max-w-md">' + Sano.t('Tell me what is present for you today. There is no right way to begin.', 'أخبرني ما present for you today. There is no right way to begin.') + '</p></div>';
+      return;
+    }
+    messages.forEach(function (message) {
+      if (message.role === 'user') addUserMessage(message.content, message.created_at);
+      else addAssistantMessage(message);
+    });
+  }
+
+  async function loadConversations(selectId) {
+    const data = await Sano.api('/api/conversations');
+    conversations = data.conversations;
+    renderList();
+    if (selectId) return selectConversation(selectId);
+    if (currentConversation && conversations.some(function (c) { return c.id === currentConversation; })) return;
+    currentConversation = null;
+    welcome();
+  }
+
+  function renderList() {
+    const term = (search.value || '').toLowerCase();
+    const filtered = conversations.filter(function (c) {
+      return !term || c.title.toLowerCase().indexOf(term) >= 0;
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline">' +
+        (term ? Sano.t('No conversations match that search.', 'لا توجد محادثات مطابقة للبحث.') : Sano.t('Your conversations will appear here.', 'ستظهر محادثاتك هنا.')) + '</div>';
+      return;
+    }
+    const groups = {};
+    filtered.forEach(function (conv) {
+      const group = Sano.dayGroup(conv.updated_at);
+      (groups[group] = groups[group] || []).push(conv);
+    });
+    listEl.innerHTML = Object.keys(groups).map(function (group) {
+      return '<div class="space-y-1"><div class="font-label-sm text-label-sm text-on-surface-variant px-3 py-1 font-medium uppercase tracking-wider">' +
+        Sano.esc(group) + '</div>' +
+        groups[group].map(function (conv) {
+          const active = conv.id === currentConversation;
+          return '<div class="group flex items-center rounded-lg ' + (active ? 'bg-secondary-container/70' : 'hover:bg-surface-container-high') + '">' +
+            '<button data-conv="' + conv.id + '" class="conv-link flex-1 flex items-center gap-2 px-3 py-2 font-body-sm text-body-sm ' +
+              (active ? 'text-on-secondary-container font-semibold' : 'text-on-surface-variant hover:text-on-surface') + ' transition-colors min-w-0 text-left">' +
+              '<span class="material-symbols-outlined text-[16px] ' + (active ? 'text-primary' : 'text-secondary') + ' shrink-0">chat_bubble</span>' +
+              '<span class="truncate">' + Sano.esc(conv.title || 'New conversation') + '</span></button>' +
+            '<button data-delete="' + conv.id + '" title="Delete conversation" class="delete-conv opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-md text-outline hover:text-error transition-opacity">' +
+              '<span class="material-symbols-outlined text-[15px]">close</span></button></div>';
+        }).join('') + '</div>';
+    }).join('');
+
+    listEl.querySelectorAll('.conv-link').forEach(function (button) {
+      button.addEventListener('click', function () { selectConversation(button.dataset.conv); });
+    });
+    listEl.querySelectorAll('.delete-conv').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        if (!confirm(Sano.t('Delete this conversation permanently?', 'حذف هذه المحادثة نهائياً؟'))) return;
+        try {
+          await Sano.api('/api/conversations/' + button.dataset.delete, { method: 'DELETE' });
+          if (currentConversation === button.dataset.delete) { currentConversation = null; }
+          await loadConversations();
+          Sano.toast(Sano.t('Conversation deleted.', 'تم حذف المحادثة.'));
+        } catch (err) { Sano.toast(err.message); }
+      });
+    });
+  }
+
+  async function selectConversation(convId) {
+    try {
+      const data = await Sano.api('/api/conversations/' + convId);
+      currentConversation = convId;
+      renderMessages(data.messages);
+      renderList();
+      input.focus();
+    } catch (err) {
+      if (err.status === 404) { currentConversation = null; welcome(); }
+      else Sano.toast(err.message);
+    }
+  }
+
+  function renderSuggestions() {
+    suggestionsEl.innerHTML = '<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold mr-1">' + Sano.t('Suggestions:', 'اقتراحات:') + '</span>' +
+      SUGGESTIONS.map(function (s) {
+        const txt = Sano.isAr() ? s.ar : s.en;
+        return '<button class="suggestion px-4 py-2 rounded-full bg-surface-container-low hover:bg-secondary-fixed hover:text-on-secondary-fixed text-on-surface text-label-sm font-label-sm transition-all shadow-sm" data-en="' + Sano.esc(s.en) + '" data-ar="' + Sano.esc(s.ar) + '">' + Sano.esc(txt) + '</button>';
+      }).join('');
+    suggestionsEl.querySelectorAll('.suggestion').forEach(function (button) {
+      button.addEventListener('click', function () {
+        input.value = Sano.isAr() ? button.dataset.ar : button.dataset.en;
+        input.focus();
+        autoSize();
+      });
+    });
+  }
+
+  function autoSize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+
+  async function send() {
+    const text = input.value.trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    input.value = '';
+    autoSize();
+    if (!currentConversation) messagesEl.innerHTML = banner();
+    addUserMessage(text, new Date().toISOString());
+    const typing = typingRow();
+    try {
+      const data = await Sano.api('/api/chat', {
+        method: 'POST',
+        body: {
+          message: text,
+          conversation_id: currentConversation || '',
+          mood: MOODS[moodIndex].label,
+          mood_score: MOODS[moodIndex].score
+        }
+      });
+      typing.remove();
+      currentConversation = data.conversation_id;
+      addAssistantMessage(data.reply);
+      setStatus(data.llm_status);
+      await loadConversations(currentConversation);
+      if (data.crisis) {
+        Sano.toast(Sano.t('Immediate, confidential help is available — call or text 16328.', 'مساعدة فورية وسرية متاحة — اتصل أو أرسل 16328.'));
+      }
+    } catch (err) {
+      typing.remove();
+      if (err.status === 401) { Sano.redirect('/signin'); return; }
+      const row = document.createElement('div');
+      row.className = 'flex justify-start items-start gap-3';
+      row.innerHTML = '<div class="w-10 h-10 rounded-2xl bg-error-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-on-error-container">error</span></div>' +
+        '<div class="bg-error-container/50 text-on-error-container rounded-3xl rounded-tl-md px-5 py-4 font-body-sm text-body-sm"></div>';
+      row.lastElementChild.textContent = err.message || Sano.t('Something went wrong. Please try again.', 'حدث خطأ ما. يرجى المحاولة مرة أخرى.');
+      messagesEl.appendChild(row);
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  document.getElementById('new-chat').addEventListener('click', function () {
+    currentConversation = null;
+    welcome();
+    renderList();
+    input.focus();
+  });
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
+  });
+  input.addEventListener('input', autoSize);
+  search.addEventListener('input', renderList);
+
+  window.addEventListener('sano:langchange', function () {
+    try { moodLabel.textContent = Sano.isAr() ? MOODS[moodIndex].ar : MOODS[moodIndex].label; } catch (e) {}
+    try { renderSuggestions(); } catch (e) {}
+  });
+  document.getElementById('change-mood').addEventListener('click', function () {
+    moodIndex = (moodIndex + 1) % MOODS.length;
+    moodLabel.textContent = Sano.isAr() ? MOODS[moodIndex].ar : MOODS[moodIndex].label;
+    Sano.api('/api/mood', { method: 'POST', body: { mood: MOODS[moodIndex].label, score: MOODS[moodIndex].score } })
+      .then(function () {     Sano.toast(Sano.t('Mood logged for today.', 'تم تسجيل المزاج لليوم.')); }).catch(function () {});
+  });
+
+  document.getElementById('tools-button').addEventListener('click', function () {
+    input.value = Sano.isAr() ? 'أرشدني في تمرين تأريض قصير' : 'Guide me through a short grounding exercise';
+    autoSize();
+    input.focus();
+  });
+  document.getElementById('breath-button').addEventListener('click', function () {
+    input.value = Sano.isAr() ? 'أرشدني في تمرين تنفس 4-7-8' : 'Walk me through a 4-7-8 breathing practice';
+    autoSize();
+    input.focus();
+  });
+  document.getElementById('crisis-button').addEventListener('click', function () {
+          if (confirm(Sano.t('If you are in immediate danger, call your local emergency number. Open the 16328 Hotline page?', 'إذا كنت في خطر فوري، اتصل برقم الطوارئ. فتح صفحة خط 16328؟'))) {
+      window.location.href = 'tel:16328';
+    }
+  });
+  document.getElementById('account-menu-button').addEventListener('click', function () {
+    document.getElementById('account-menu').classList.toggle('hidden');
+  });
+  document.getElementById('logout').addEventListener('click', async function () {
+    try { await Sano.api('/api/auth/logout', { method: 'POST' }); } catch (err) {}
+    window.location.href = '/signin';
+  });
+
+  (async function init() {
+    try {
+      const data = await Sano.api('/api/me');
+      if (!data.profile || !data.profile.onboarding_complete) {
+        window.location.href = '/onboarding/support';
+        return;
+      }
+      user = data.user;
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('user-avatar').textContent = Sano.initials(user.name);
+      document.getElementById('header-avatar').textContent = Sano.initials(user.name);
+      document.getElementById('mobile-avatar').textContent = Sano.initials(user.name);
+      renderSuggestions();
+      renderList();
+      const params = new URLSearchParams(window.location.search);
+      const wanted = params.get('c') || localStorage.getItem('sano.lastConversation');
+      const list = await Sano.api('/api/conversations');
+      conversations = list.conversations;
+      renderList();
+      if (wanted && conversations.some(function (c) { return c.id === wanted; })) {
+        await selectConversation(wanted);
+      } else if (conversations.length) {
+        await selectConversation(conversations[0].id);
+      } else {
+        welcome();
+      }
+      if (currentConversation) localStorage.setItem('sano.lastConversation', currentConversation);
+      setStatus('available');
+    } catch (err) {
+      if (err.status === 401) { Sano.redirect('/signin'); return; }
+      Sano.toast(Sano.t('Could not load your space. Please refresh.', 'تعذر تحميل مساحتك. يرجى التحديث.'));
+    }
+  })();
+})();
+</script>
+</body>
+</html>

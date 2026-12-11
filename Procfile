@@ -1,0 +1,1 @@
+web: python -m backend.web --host 0.0.0.0 --port $PORT --no-browser

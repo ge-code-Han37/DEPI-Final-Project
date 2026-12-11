@@ -1,0 +1,13 @@
+target,task,regime,model,country,weighting,test_accuracy,test_balanced_accuracy,test_precision_macro,test_recall_macro,test_f1_macro,test_f1_weighted,test_roc_auc
+Depression,t5,r1,hgb,on,balanced,0.27,0.246,0.248,0.246,0.244,0.278,0.562
+Depression,t5,r2,hgb,on,balanced,0.517,0.455,0.455,0.455,0.453,0.521,0.799
+Depression,t2,r1,hgb,off,balanced,0.611,0.586,0.565,0.586,0.555,0.637,0.618
+Depression,t2,r2,hgb,on,unweighted,0.865,0.793,0.823,0.793,0.807,0.862,0.91
+Anxiety,t5,r1,hgb,off,balanced,0.298,0.256,0.257,0.256,0.252,0.305,0.568
+Anxiety,t5,r2,hgb,off,balanced,0.554,0.464,0.467,0.464,0.464,0.563,0.812
+Anxiety,t2,r1,hgb,off,balanced,0.659,0.612,0.597,0.612,0.6,0.671,0.641
+Anxiety,t2,r2,hgb,on,unweighted,0.871,0.828,0.84,0.828,0.833,0.87,0.929
+Stress,t5,r1,hgb,on,balanced,0.253,0.247,0.242,0.247,0.237,0.256,0.56
+Stress,t5,r2,lr,on,balanced,0.566,0.556,0.536,0.556,0.539,0.568,0.848
+Stress,t2,r1,hgb,off,balanced,0.589,0.575,0.567,0.575,0.563,0.601,0.612
+Stress,t2,r2,hgb,on,unweighted,0.874,0.848,0.858,0.848,0.853,0.873,0.934

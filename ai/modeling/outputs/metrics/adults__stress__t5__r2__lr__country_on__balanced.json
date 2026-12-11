@@ -1,0 +1,203 @@
+{
+  "experiment_id": "adults__stress__t5__r2__lr__country_on__balanced",
+  "variant": "adults",
+  "target": "Stress",
+  "task": "t5",
+  "regime": "r2",
+  "model": "lr",
+  "country": "on",
+  "weighting": "balanced",
+  "n_features": 42,
+  "n_train": 19499,
+  "n_val": 6500,
+  "n_test": 6500,
+  "fit_seconds": 4.263,
+  "test_accuracy": 0.5663076923076923,
+  "test_balanced_accuracy": 0.5555998324143172,
+  "test_precision_macro": 0.5363975207692803,
+  "test_recall_macro": 0.5555998324143172,
+  "test_f1_macro": 0.5389770054049843,
+  "test_f1_weighted": 0.5681489219424551,
+  "test_roc_auc": 0.8479039961054479,
+  "test_n": 6500,
+  "val_accuracy": 0.5536923076923077,
+  "val_balanced_accuracy": 0.5392079626166982,
+  "val_precision_macro": 0.5236694244052422,
+  "val_recall_macro": 0.5392079626166982,
+  "val_f1_macro": 0.5247813184132105,
+  "val_f1_weighted": 0.5573564712743277,
+  "val_roc_auc": 0.8469606151449598,
+  "val_n": 6500,
+  "validation": {
+    "accuracy": 0.5536923076923077,
+    "balanced_accuracy": 0.5392079626166982,
+    "precision_macro": 0.5236694244052422,
+    "recall_macro": 0.5392079626166982,
+    "f1_macro": 0.5247813184132105,
+    "f1_weighted": 0.5573564712743277,
+    "roc_auc": 0.8469606151449598,
+    "per_class": {
+      "Extremely Severe": {
+        "precision": 0.5930122757318225,
+        "recall": 0.7511961722488039,
+        "f1-score": 0.6627968337730871,
+        "support": 836.0
+      },
+      "Mild": {
+        "precision": 0.27768860353130015,
+        "recall": 0.4183796856106409,
+        "f1-score": 0.33381572600096476,
+        "support": 827.0
+      },
+      "Moderate": {
+        "precision": 0.4381301558203483,
+        "recall": 0.3344996501049685,
+        "f1-score": 0.37936507936507935,
+        "support": 1429.0
+      },
+      "Normal": {
+        "precision": 0.8311134789557805,
+        "recall": 0.7492795389048992,
+        "f1-score": 0.7880777974235919,
+        "support": 2082.0
+      },
+      "Severe": {
+        "precision": 0.47840260798696005,
+        "recall": 0.44268476621417796,
+        "f1-score": 0.4598511555033294,
+        "support": 1326.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        628,
+        11,
+        26,
+        0,
+        171
+      ],
+      [
+        9,
+        346,
+        193,
+        208,
+        71
+      ],
+      [
+        67,
+        414,
+        478,
+        93,
+        377
+      ],
+      [
+        6,
+        382,
+        113,
+        1560,
+        21
+      ],
+      [
+        349,
+        93,
+        281,
+        16,
+        587
+      ]
+    ],
+    "classes": [
+      "Extremely Severe",
+      "Mild",
+      "Moderate",
+      "Normal",
+      "Severe"
+    ],
+    "n": 6500
+  },
+  "test": {
+    "accuracy": 0.5663076923076923,
+    "balanced_accuracy": 0.5555998324143172,
+    "precision_macro": 0.5363975207692803,
+    "recall_macro": 0.5555998324143172,
+    "f1_macro": 0.5389770054049843,
+    "f1_weighted": 0.5681489219424551,
+    "roc_auc": 0.8479039961054479,
+    "per_class": {
+      "Extremely Severe": {
+        "precision": 0.5874190564292322,
+        "recall": 0.7595693779904307,
+        "f1-score": 0.6624934793948879,
+        "support": 836.0
+      },
+      "Mild": {
+        "precision": 0.31561733442354867,
+        "recall": 0.46618357487922707,
+        "f1-score": 0.37640175524134567,
+        "support": 828.0
+      },
+      "Moderate": {
+        "precision": 0.4611913357400722,
+        "recall": 0.357592722183345,
+        "f1-score": 0.40283799763500194,
+        "support": 1429.0
+      },
+      "Normal": {
+        "precision": 0.8181818181818182,
+        "recall": 0.7481979817395483,
+        "f1-score": 0.7816265060240963,
+        "support": 2081.0
+      },
+      "Severe": {
+        "precision": 0.49957805907173,
+        "recall": 0.4464555052790347,
+        "f1-score": 0.4715252887295898,
+        "support": 1326.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        635,
+        14,
+        41,
+        5,
+        141
+      ],
+      [
+        12,
+        386,
+        183,
+        189,
+        58
+      ],
+      [
+        60,
+        364,
+        511,
+        133,
+        361
+      ],
+      [
+        3,
+        365,
+        123,
+        1557,
+        33
+      ],
+      [
+        371,
+        94,
+        250,
+        19,
+        592
+      ]
+    ],
+    "classes": [
+      "Extremely Severe",
+      "Mild",
+      "Moderate",
+      "Normal",
+      "Severe"
+    ],
+    "n": 6500
+  }
+}

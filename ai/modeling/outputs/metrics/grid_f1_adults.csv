@@ -1,0 +1,11 @@
+regime,,r1,r1,r1,r1,r1,r1,r1,r1,r2,r2,r2,r2,r2,r2,r2,r2
+model,,hgb,hgb,hgb,hgb,lr,lr,lr,lr,hgb,hgb,hgb,hgb,lr,lr,lr,lr
+country,,off,off,on,on,off,off,on,on,off,off,on,on,off,off,on,on
+weighting,,balanced,unweighted,balanced,unweighted,balanced,unweighted,balanced,unweighted,balanced,unweighted,balanced,unweighted,balanced,unweighted,balanced,unweighted
+target,task,,,,,,,,,,,,,,,,
+Anxiety,t2,0.6,0.539,0.598,0.539,0.592,0.521,0.592,0.523,0.814,0.83,0.815,0.833,0.812,0.827,0.813,0.829
+Anxiety,t5,0.252,0.207,0.251,0.21,0.248,0.193,0.25,0.194,0.464,0.424,0.464,0.425,0.459,0.403,0.463,0.408
+Depression,t2,0.555,0.477,0.546,0.48,0.551,0.453,0.544,0.454,0.797,0.802,0.8,0.807,0.776,0.801,0.779,0.802
+Depression,t5,0.238,0.202,0.244,0.202,0.237,0.172,0.239,0.178,0.45,0.432,0.453,0.424,0.445,0.375,0.447,0.379
+Stress,t2,0.563,0.492,0.562,0.492,0.557,0.488,0.56,0.492,0.834,0.843,0.835,0.853,0.828,0.844,0.829,0.845
+Stress,t5,0.236,0.203,0.237,0.211,0.229,0.179,0.231,0.184,0.535,0.526,0.532,0.523,0.538,0.492,0.539,0.496

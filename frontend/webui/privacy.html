@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Privacy Policy — Sano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<header class="w-full bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,78,73,0.04)]">
+  <div class="h-20 max-w-4xl mx-auto px-margin-mobile md:px-margin flex items-center justify-between">
+    <a class="flex items-center gap-space-sm" href="/">
+      <img alt="Sano logo" class="h-9 w-auto object-contain" src="/static/logo.png"/>
+      <span class="font-headline-sm text-headline-sm text-primary tracking-tight">Sano</span>
+    </a>
+    <a class="font-label-lg text-label-lg text-secondary hover:text-primary transition-colors inline-flex items-center gap-1" href="/signup">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to sign up
+    </a>
+  </div>
+</header>
+
+<main class="flex-1 w-full px-margin-mobile md:px-margin py-space-xl">
+  <article class="max-w-3xl mx-auto bg-surface-container-lowest rounded-xl shadow-soft p-6 sm:p-10">
+    <span class="font-label-md text-label-md text-secondary tracking-wider uppercase">Legal</span>
+    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight mt-space-xs mb-space-lg">Privacy Policy</h1>
+    <div class="flex flex-col gap-space-md font-body-md text-body-md text-on-surface-variant leading-relaxed">
+      <p>Sano keeps your account and your conversations in a local SQLite database on the machine that runs the app. Nothing is sold and nothing is used to train public models.</p>
+      <h2 class="font-headline-sm text-headline-sm text-primary mt-space-sm">What is stored</h2>
+      <p>Your name and email, a salted PBKDF2-SHA256 password hash, session cookies, your conversations and messages, your mood check-ins and the onboarding preferences you pick. Message text is sent to the configured language-model provider so it can reply.</p>
+      <h2 class="font-headline-sm text-headline-sm text-primary mt-space-sm">How it is protected</h2>
+      <p>Passwords are never stored in plain text. Session cookies are HttpOnly and SameSite=Lax. Every API query is scoped to the signed-in account, state-changing requests are checked for same origin, and sign-in attempts are rate-limited.</p>
+      <h2 class="font-headline-sm text-headline-sm text-primary mt-space-sm">Your controls</h2>
+      <p>You can export everything Sano holds about you from the chat menu, delete individual conversations, or ask the operator of this install to remove your account. Password reset links are single-use and expire after 30 minutes.</p>
+      <h2 class="font-headline-sm text-headline-sm text-primary mt-space-sm">Crisis support</h2>
+      <p>Sano is not an emergency service. If you are in immediate danger, contact local emergency services or the mental health hotline <a class="text-primary font-semibold underline" href="tel:16328">16328</a>.</p>
+      <p class="text-outline font-body-sm text-body-sm pt-space-sm">Last updated: December 2026</p>
+    </div>
+  </article>
+</main>
+
+<footer class="w-full bg-surface-container-low py-space-lg">
+  <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+    <div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-body-sm text-secondary">verified_user</span><span>Private, encrypted session</span></div>
+    <div class="flex items-center gap-space-lg font-label-md text-label-md">
+      <a class="hover:text-primary transition-colors" href="/terms">Terms of Service</a>
+      <a class="hover:text-primary transition-colors" href="/">Home</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

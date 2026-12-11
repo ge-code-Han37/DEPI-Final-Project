@@ -1,0 +1,9 @@
+    target task regime model country weighting  test_accuracy  test_balanced_accuracy  test_precision_macro  test_recall_macro  test_f1_macro  test_f1_weighted  test_roc_auc
+Depression   t5     r2   hgb      on  balanced          0.518                   0.459                 0.459              0.459          0.457             0.526         0.795
+Depression   t2     r2   hgb      on  balanced          0.837                   0.829                 0.770              0.829          0.790             0.845         0.913
+   Anxiety   t5     r2   hgb      on  balanced          0.573                   0.487                 0.487              0.487          0.483             0.583         0.827
+   Anxiety   t2     r2   hgb      on  balanced          0.857                   0.855                 0.804              0.855          0.823             0.862         0.935
+    Stress   t5     r2   hgb      on  balanced          0.550                   0.534                 0.528              0.534          0.528             0.556         0.843
+    Stress   t2     r2   hgb      on  balanced          0.856                   0.851                 0.824              0.851          0.835             0.859         0.934
+
+wrote C:\Users\abdog\OneDrive\Documents\Sano Ai Platform\ml\outputs\docs\RESULTS_full.md

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Choose a new password — Sano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<main class="flex-1 w-full flex flex-col items-center justify-center px-margin-mobile md:px-margin py-space-xl relative overflow-hidden">
+  <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[520px] bg-secondary-fixed/35 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="absolute top-48 -right-24 w-80 h-80 bg-primary-fixed-dim/20 rounded-full blur-2xl pointer-events-none -z-10"></div>
+
+  <div class="w-full max-w-[560px] mx-auto">
+    <div class="mb-space-md flex items-center justify-between gap-space-sm px-space-xs">
+      <a class="inline-flex items-center gap-space-xs text-secondary hover:text-primary transition-colors font-label-lg text-label-lg group" href="/signin">
+        <span class="material-symbols-outlined text-body-lg group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+        <span>Back to Sign In</span>
+      </a>
+      <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-outline px-space-sm py-0.5 rounded-full bg-surface-container-low whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+        Single-use link
+      </span>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl shadow-[0_12px_36px_-6px_rgba(22,78,73,0.08),0_4px_16px_rgba(22,78,73,0.03)] p-6 sm:p-10 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-44 h-44 rounded-full bg-secondary-container/40 pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="flex flex-col items-center text-center mb-space-lg">
+          <div class="w-20 h-20 rounded-3xl bg-surface-container-low p-2 shadow-sm flex items-center justify-center mb-space-md">
+            <img alt="Sano logo" class="w-full h-full object-contain" src="/static/logo.png"/>
+          </div>
+          <span class="font-label-md text-label-md text-secondary tracking-wider uppercase mb-space-xs">Account Recovery</span>
+          <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-space-sm">Choose a new password.</h1>
+          <p class="font-body-md text-body-md text-on-surface-variant max-w-[400px] leading-relaxed">Use at least 8 characters. Signing in everywhere else will be paused until you use the new password.</p>
+        </div>
+
+        <form class="flex flex-col gap-space-md" id="reset-form" novalidate>
+          <div class="flex flex-col gap-space-xs">
+            <label class="font-label-md text-label-md text-primary font-semibold" for="token">Reset token</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-space-md text-outline">key</span>
+              <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline-variant font-body-md rounded-2xl py-space-sm pl-12 pr-space-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-secondary/40 transition-all" id="token" placeholder="Paste the token from your reset link" required type="text" autocomplete="one-time-code"/>
+            </div>
+          </div>
+          <div class="flex flex-col gap-space-xs">
+            <label class="font-label-md text-label-md text-primary font-semibold" for="password">New password</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-space-md text-outline">lock</span>
+              <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline-variant font-body-md rounded-2xl py-space-sm pl-12 pr-12 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-secondary/40 transition-all" id="password" placeholder="••••••••••••" required type="password" autocomplete="new-password"/>
+              <button aria-label="Toggle password visibility" class="absolute right-space-md text-outline hover:text-primary transition-colors flex items-center justify-center p-1" id="toggle-password" type="button">
+                <span class="material-symbols-outlined text-body-md" id="eye-icon">visibility</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-space-xs">
+            <label class="font-label-md text-label-md text-primary font-semibold" for="confirm-password">Confirm new password</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-space-md text-outline">verified</span>
+              <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline-variant font-body-md rounded-2xl py-space-sm pl-12 pr-space-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-secondary/40 transition-all" id="confirm-password" placeholder="••••••••••••" required type="password" autocomplete="new-password"/>
+            </div>
+          </div>
+          <p id="form-error" class="hidden font-label-md text-label-md text-error bg-error-container/50 rounded-xl px-3 py-2" role="alert"></p>
+          <p id="form-ok" class="hidden font-label-md text-label-md text-secondary bg-secondary-container/50 rounded-xl px-3 py-2" role="status"></p>
+          <button class="w-full mt-space-sm py-space-md px-space-xl rounded-full bg-primary-container text-on-primary hover:bg-primary transition-all duration-200 font-label-lg text-label-lg shadow-md hover:shadow-lg flex items-center justify-center gap-space-sm active:scale-[0.99] disabled:opacity-70" id="submit" type="submit">
+            <span>Save new password</span>
+            <span class="material-symbols-outlined text-body-md">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="mt-space-lg pt-space-md border-t border-surface-variant/40 flex flex-wrap items-center justify-center text-center gap-x-2 gap-y-1 font-label-sm text-label-sm text-outline">
+          <span>Single-use token</span><span class="text-outline-variant">•</span><span>Expires after 30 minutes</span><span class="text-outline-variant">•</span><span>Sessions signed out</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="w-full bg-surface-container-low py-space-lg">
+  <div class="max-w-7xl mx-auto px-margin-mobile md:px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+    <div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-body-sm text-secondary">verified_user</span><span>Private, encrypted session</span></div>
+    <div class="flex items-center gap-space-lg font-label-md text-label-md"><a class="hover:text-primary transition-colors" href="/">Home</a><a class="hover:text-primary transition-colors" href="/forgot-password">New reset link</a></div>
+    <div class="font-label-sm text-label-sm text-outline">© 2026 Sano Health Technologies Inc.</div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+<script>
+(function () {
+  const form = document.getElementById('reset-form');
+  const tokenField = document.getElementById('token');
+  const password = document.getElementById('password');
+  const confirm = document.getElementById('confirm-password');
+  const errorBox = document.getElementById('form-error');
+  const okBox = document.getElementById('form-ok');
+  const submit = document.getElementById('submit');
+
+  const params = new URLSearchParams(window.location.search);
+  const fromLink = params.get('token');
+  if (fromLink) tokenField.value = fromLink;
+  if (!fromLink) tokenField.focus(); else password.focus();
+
+  document.getElementById('toggle-password').addEventListener('click', function () {
+    const hidden = password.getAttribute('type') === 'password';
+    password.setAttribute('type', hidden ? 'text' : 'password');
+    document.getElementById('eye-icon').textContent = hidden ? 'visibility_off' : 'visibility';
+  });
+
+  function fail(message) {
+    okBox.classList.add('hidden');
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    errorBox.classList.add('hidden');
+    if (!tokenField.value.trim()) return fail('Paste the token from your reset link.');
+    if (password.value.length < 8) return fail('Password must be at least 8 characters.');
+    if (password.value !== confirm.value) return fail('The two passwords do not match.');
+    submit.disabled = true;
+    submit.querySelector('span').textContent = 'Saving…';
+    try {
+      await Sano.api('/api/auth/reset', {
+        method: 'POST',
+        body: { token: tokenField.value.trim(), password: password.value }
+      });
+      okBox.textContent = 'Password updated. Taking you to sign in…';
+      okBox.classList.remove('hidden');
+      setTimeout(function () { Sano.redirect('/signin?reset=1'); }, 1200);
+    } catch (err) {
+      fail(err.message);
+      submit.disabled = false;
+      submit.querySelector('span').textContent = 'Save new password';
+    }
+  });
+})();
+</script>
+</body>
+</html>

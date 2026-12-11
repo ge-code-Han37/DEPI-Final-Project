@@ -1,0 +1,134 @@
+{
+  "manifest_version": 1,
+  "built_at": "2026-12-02T23:32:29",
+  "build_seconds": 103.6,
+  "resources_dir": "Resources",
+  "documents": 14,
+  "pages_extracted": 2000,
+  "pages_with_text": 1744,
+  "chunks": 4221,
+  "chars_total": 3761992,
+  "backend": "tfidf",
+  "params": {
+    "chunk_chars": 1100,
+    "chunk_overlap": 180,
+    "min_chunk_chars": 200,
+    "top_k": 5,
+    "minilm_model": null
+  },
+  "corpus_sha256": "2a45ab73ca0f628c9c060d8b235cbcf989b783c92234a4c1c0e772a4afde4756",
+  "documents_detail": {
+    "9789240008106-eng.pdf": {
+      "pages": 264,
+      "empty_pages": 1,
+      "chars": 344058,
+      "doc_type": "pdf",
+      "chars_per_page": 1303,
+      "has_text_layer": true
+    },
+    "9789240035119-eng.pdf": {
+      "pages": 256,
+      "empty_pages": 14,
+      "chars": 340381,
+      "doc_type": "pdf",
+      "chars_per_page": 1330,
+      "has_text_layer": true
+    },
+    "9789240084278-eng.pdf": {
+      "pages": 184,
+      "empty_pages": 4,
+      "chars": 498670,
+      "doc_type": "pdf",
+      "chars_per_page": 2710,
+      "has_text_layer": true
+    },
+    "9789240120785-eng.pdf": {
+      "pages": 156,
+      "empty_pages": 8,
+      "chars": 294076,
+      "doc_type": "pdf",
+      "chars_per_page": 1885,
+      "has_text_layer": true
+    },
+    "9789241549790-eng.pdf": {
+      "pages": 174,
+      "empty_pages": 9,
+      "chars": 296426,
+      "doc_type": "pdf",
+      "chars_per_page": 1704,
+      "has_text_layer": true
+    },
+    "B09738-eng.pdf": {
+      "pages": 137,
+      "empty_pages": 0,
+      "chars": 120455,
+      "doc_type": "pdf",
+      "chars_per_page": 879,
+      "has_text_layer": true
+    },
+    "VADODMDDCPGFinal508.pdf": {
+      "pages": 159,
+      "empty_pages": 0,
+      "chars": 450995,
+      "doc_type": "pdf",
+      "chars_per_page": 2836,
+      "has_text_layer": true
+    },
+    "WHO_MSD_MER_18.5_eng.pdf": {
+      "pages": 140,
+      "empty_pages": 3,
+      "chars": 264220,
+      "doc_type": "pdf",
+      "chars_per_page": 1887,
+      "has_text_layer": true
+    },
+    "depression-in-adults-treatment-and-management-pdf-66143832307909.pdf": {
+      "pages": 111,
+      "empty_pages": 0,
+      "chars": 172289,
+      "doc_type": "pdf",
+      "chars_per_page": 1552,
+      "has_text_layer": true
+    },
+    "generalised-anxiety-disor-der-and-panic-disorder-in-adults-management-pdf-35109387756997.pdf": {
+      "pages": 42,
+      "empty_pages": 0,
+      "chars": 71014,
+      "doc_type": "pdf",
+      "chars_per_page": 1691,
+      "has_text_layer": true
+    },
+    "iris.who.int_server_api_core_bitstreams_65bb7c04-5180-4773-a0d8-0d5be2cc35a0_content.pdf": {
+      "pages": 132,
+      "empty_pages": 132,
+      "chars": 0,
+      "doc_type": "pdf",
+      "chars_per_page": 0,
+      "has_text_layer": false
+    },
+    "jamapsychiatry-e250482-s001.pdf": {
+      "pages": 130,
+      "empty_pages": 0,
+      "chars": 317767,
+      "doc_type": "pdf",
+      "chars_per_page": 2444,
+      "has_text_layer": true
+    },
+    "mmc1.docx": {
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 4682,
+      "doc_type": "docx",
+      "chars_per_page": 4682,
+      "has_text_layer": true
+    },
+    "str1_str2_evidence_profile_v3_0(20122023)_eb.pdf": {
+      "pages": 114,
+      "empty_pages": 0,
+      "chars": 167264,
+      "doc_type": "pdf",
+      "chars_per_page": 1467,
+      "has_text_layer": true
+    }
+  }
+}

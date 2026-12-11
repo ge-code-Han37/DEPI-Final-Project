@@ -1,0 +1,30 @@
+SANO / DASS-42 experiment report
+experiment_id : full__anxiety__t5__r2__hgb__country_on__balanced
+variant       : full
+target        : Anxiety
+task          : t5 (5-class DASS severity band)
+regime        : r2 (held-out DASS items + demographics (main))
+model         : HistGradientBoostingClassifier
+country       : on
+weighting     : balanced
+n_features    : 42
+features      : ['age', 'familysize', 'country', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married', 'Q3A', 'Q5A', 'Q10A', 'Q13A', 'Q16A', 'Q17A', 'Q21A', 'Q24A', 'Q26A', 'Q31A', 'Q34A', 'Q37A', 'Q38A', 'Q42A', 'Q1A', 'Q6A', 'Q8A', 'Q11A', 'Q12A', 'Q14A', 'Q18A', 'Q22A', 'Q27A', 'Q29A', 'Q32A', 'Q33A', 'Q35A', 'Q39A']
+
+Held-out test set (n=7955)
+                  precision    recall  f1-score   support
+
+Extremely Severe       0.81      0.75      0.78      2824
+            Mild       0.19      0.28      0.23       553
+        Moderate       0.35      0.30      0.33      1409
+          Normal       0.76      0.71      0.73      1946
+          Severe       0.32      0.40      0.36      1223
+
+        accuracy                           0.57      7955
+       macro avg       0.49      0.49      0.48      7955
+    weighted avg       0.60      0.57      0.58      7955
+
+Macro OvR ROC-AUC: 0.8270
+Accuracy: 0.5728   Balanced accuracy: 0.4866
+Macro F1: 0.4834   Weighted F1: 0.5833
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.

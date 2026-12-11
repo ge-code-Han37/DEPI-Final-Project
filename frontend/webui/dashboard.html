@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Well-Being Dashboard — Sano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/static/theme.js"></script>
+</head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
+<aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 hidden lg:flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+  <div class="flex flex-col h-full overflow-hidden">
+    <div class="h-16 px-6 flex items-center justify-between shrink-0">
+      <a class="flex items-center gap-3" href="/">
+        <img alt="Sano logo" class="h-8 w-auto object-contain" src="/static/logo.png"/>
+        <span class="font-headline-sm text-headline-sm text-primary tracking-tight font-semibold">Sano</span>
+      </a>
+      <a href="/chat" aria-label="Companion chat" class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+      </a>
+    </div>
+    <div class="px-4 pt-2 pb-4 space-y-3 shrink-0">
+      <a href="/chat" class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-container px-4 py-3 rounded-full font-label-lg text-label-lg transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">add</span><span data-ar="محادثة جديدة">New Conversation</span>
+      </a>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]">search</span>
+        <input id="search-chats" class="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant pl-9 pr-4 py-2 rounded-xl font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-high transition-colors" placeholder="Search chats..." data-ar-placeholder="بحث في المحادثات..." type="text"/>
+      </div>
+    </div>
+    <div class="px-4 pb-2 shrink-0">
+      <nav class="space-y-1">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" href="/chat">
+          <span class="material-symbols-outlined text-[20px]">chat_bubble</span><span data-ar="محادثة الرفيق">AI Companion Chat</span>
+        </a>
+        <a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors bg-secondary-container text-on-secondary-container font-semibold" href="/dashboard">
+          <span class="material-symbols-outlined text-[20px]">spa</span><span data-ar="لوحة Well-Being">Well-Being Dashboard</span>
+        </a>
+      </nav>
+    </div>
+    <div class="flex-1 overflow-y-auto px-4 py-2 space-y-4" id="conversation-list">
+      <div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline" data-ar="جاري التحميل…">Loading…</div>
+    </div>
+    <div class="p-4 shrink-0">
+      <div class="bg-surface-container-lowest p-3 rounded-2xl flex items-center justify-between shadow-soft">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="user-avatar" class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-lg shrink-0">S</div>
+          <div class="min-w-0">
+            <div id="user-name" class="font-label-md text-label-md font-semibold text-on-surface truncate" data-ar="مساحتك">Your space</div>
+            <div class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed" data-ar="خاص">Private</div>
+          </div>
+        </div>
+        <button id="logout" aria-label="Sign out" class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="lg:pl-72 min-h-screen flex flex-col">
+  <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] z-40 flex items-center justify-between px-4 md:px-8">
+    <div class="flex items-center gap-3">
+      <a href="/chat" class="lg:hidden flex items-center gap-2">
+        <img alt="Sano logo" class="h-7 w-auto object-contain" src="/static/logo.png"/>
+        <span class="font-headline-sm text-headline-sm text-primary font-semibold">Sano</span>
+      </a>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed">
+        <span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
+        <span class="font-label-sm text-label-sm font-medium" data-ar="بياناتك، لك فقط">Your data, only yours</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="lang-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold" title="Switch language">EN</button>
+      <button id="theme-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Toggle theme">
+        <span class="material-symbols-outlined text-[18px]" id="theme-icon">dark_mode</span>
+      </button>
+      <button id="crisis-button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors font-label-sm text-label-sm font-medium">
+        <span class="material-symbols-outlined text-[16px]">sos</span><span data-ar="موارد الأزمات">Crisis Resources</span>
+      </button>
+      <a href="/dashboard" class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md" id="header-avatar">S</a>
+    </div>
+  </header>
+
+  <main class="relative pt-16 bg-surface min-h-screen">
+    <div class="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 space-y-8">
+
+      <!-- Welcome strip -->
+      <section class="relative overflow-hidden rounded-3xl bg-surface-container-low p-6 md:p-8 shadow-sm">
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-secondary-fixed/40 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider font-semibold" data-ar="مسار العناية النشط">Active Care Path</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>
+                <span id="member-since" data-ar="عضو منذ —">Member since —</span>
+              </span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold" id="greeting" data-ar="مرحباً بعودتك">Welcome back</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl" id="care-focus" data-ar="جهازك العصبي ي settle into a calmer baseline this week.">Your nervous system is settling into a calmer baseline this week.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="/api/export" class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container text-on-surface px-5 py-3 rounded-full font-label-lg text-label-lg transition-colors shadow-sm">
+              <span class="material-symbols-outlined text-[20px] text-secondary">download</span><span data-ar="تصدير تقرير الصحة">Export Health Report</span>
+            </a>
+            <a href="/chat" class="inline-flex items-center gap-2.5 bg-primary hover:bg-primary-container text-on-primary px-6 py-3 rounded-full font-label-lg text-label-lg transition-all shadow-md hover:shadow-lg">
+              <span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span data-ar="فتح جلسة">Open a Session</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metric cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold" data-ar="النبرة العاطفية">Emotional Tone</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-display-lg-mobile text-display-lg-mobile font-bold text-primary" id="metric-tone">—</span>
+                <span class="font-label-md text-label-md text-on-surface-variant" data-ar="/ 100">/ 100</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
+              <span class="material-symbols-outlined text-[22px]">volunteer_activism</span>
+            </div>
+          </div>
+          <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full transition-all" id="tone-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold" data-ar="مؤشر التوتر">Stress Index</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-display-lg-mobile text-display-lg-mobile font-bold text-primary" id="metric-stress">—</span>
+                <span class="font-label-md text-label-md text-on-surface-variant" data-ar="/ 100">/ 100</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-secondary-fixed/50 flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-[22px]">energy_savings_leaf</span>
+            </div>
+          </div>
+          <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+            <div class="bg-secondary-fixed-dim h-full rounded-full transition-all" id="stress-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold" data-ar="سلسلة العناية">Care Streak</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-display-lg-mobile text-display-lg-mobile font-bold text-primary" id="metric-streak">0</span>
+                <span class="font-label-md text-label-md text-on-surface-variant" data-ar="أيام">days</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+              <span class="material-symbols-outlined text-[22px]">local_fire_department</span>
+            </div>
+          </div>
+                        <p class="font-label-sm text-label-sm text-on-surface-variant" id="streak-note" data-ar="سجّل اليوم لبدء سلسلة.">Check in today to begin a streak.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold" data-ar="تأملات">Reflections</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-display-lg-mobile text-display-lg-mobile font-bold text-primary" id="metric-messages">0</span>
+                <span class="font-label-md text-label-md text-on-surface-variant" data-ar="رسائل">messages</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-surface-container flex items-center justify-center text-on-surface-variant">
+              <span class="material-symbols-outlined text-[22px]">forum</span>
+            </div>
+          </div>
+                      <p class="font-label-sm text-label-sm text-on-surface-variant"><span id="metric-conversations">0</span> <span data-ar="محادثات">conversations</span> · <span id="metric-days">0</span> <span data-ar="أيام عناية">care days</span></p>
+        </div>
+      </section>
+
+      <!-- Trend + check-in -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 bg-surface-container-lowest rounded-3xl p-7 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-primary font-bold" data-ar="تقدمك مع مرور الوقت">Your Progress Over Time</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant" data-ar="تسجيلات المزاج ونشاط التأمل من تاريخك الخاص">Mood check-ins and reflection activity from your own history</p>
+            </div>
+            <div class="inline-flex p-1 bg-surface-container rounded-full text-label-sm" id="timeframe">
+              <button data-days="7" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-ar="7 أيام">7 Days</button>
+              <button data-days="30" class="px-3.5 py-1 rounded-full bg-primary text-on-primary font-semibold shadow-sm transition-all whitespace-nowrap" data-ar="30 يوماً">30 Days</button>
+              <button data-days="90" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-ar="3 أشهر">3 Months</button>
+            </div>
+          </div>
+          <div class="relative bg-surface-container-low/60 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-label-sm text-on-surface-variant mb-3">
+              <div class="flex items-center gap-5">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-primary"></span><span class="font-medium text-on-surface" data-ar="نبرة المزاج">Mood tone</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-secondary-fixed-dim"></span><span class="font-medium text-on-surface" data-ar="نشاط التأمل">Reflection activity</span></div>
+              </div>
+              <span data-ar="الوسيط: 50">Median: 50</span>
+            </div>
+            <div class="w-full h-56" id="chart-wrap">
+              <div class="h-full flex flex-col items-center justify-center gap-2 text-center">
+                <span class="material-symbols-outlined text-[32px] text-outline-variant">show_chart</span>
+                <p class="font-body-sm text-body-sm text-on-surface-variant" data-ar="سجّل check-in للمزاج to see your trend here.">Log a mood check-in to see your trend here.</p>
+              </div>
+            </div>
+            <div class="flex justify-between text-label-sm text-on-surface-variant px-1 pt-2" id="chart-axis">
+              <span>—</span><span>—</span><span>—</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-secondary-container/40 p-4 flex items-start gap-3.5">
+            <span class="material-symbols-outlined text-secondary text-[24px] shrink-0 mt-0.5">query_stats</span>
+            <div class="space-y-0.5">
+              <div class="font-label-md text-label-md font-bold text-on-secondary-container" data-ar="ماذا تعني الأرقام">What the numbers mean</div>
+              <p class="font-body-sm text-body-sm text-on-surface" id="insight-text" data-ar="لوحتك reflect self-reported check-ins and activity — not a clinical assessment.">Your dashboard reflects self-reported check-ins and activity — not a clinical assessment.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-8">
+          <div class="bg-surface-container-lowest rounded-3xl p-7 shadow-sm space-y-5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+                <span class="material-symbols-outlined text-[18px]">psychology</span>
+              </div>
+              <div>
+                <h2 class="font-headline-sm text-headline-sm text-primary font-bold" data-ar="تسجيل المزاج الأسبوعي">Weekly Check-In</h2>
+                <p class="font-label-sm text-label-sm text-on-surface-variant" data-ar="نقرة واحدة، محفوظة في تاريخك الخاص">One tap, saved to your private history</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="mood-grid">
+              <button data-mood="Grounded" data-score="85" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-secondary-fixed text-on-surface font-label-md text-label-md transition-colors">Grounded</button>
+              <button data-mood="Hopeful" data-score="75" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-secondary-fixed text-on-surface font-label-md text-label-md transition-colors">Hopeful</button>
+              <button data-mood="Reflective" data-score="55" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-tertiary-fixed text-on-surface font-label-md text-label-md transition-colors">Reflective</button>
+              <button data-mood="Tired" data-score="45" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-tertiary-fixed text-on-surface font-label-md text-label-md transition-colors">Tired</button>
+              <button data-mood="Anxious" data-score="30" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-error-container text-on-surface font-label-md text-label-md transition-colors">Anxious</button>
+              <button data-mood="Overwhelmed" data-score="20" class="mood-btn px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-error-container text-on-surface font-label-md text-label-md transition-colors">Overwhelmed</button>
+            </div>
+            <p class="font-label-sm text-label-sm text-outline" id="checkin-note">Your last check-in will appear here.</p>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-3xl p-7 shadow-sm space-y-4">
+                          <h2 class="font-headline-sm text-headline-sm text-primary font-bold" data-ar="المواضيع المتكررة">Recurring Themes</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant -mt-2" data-ar="المواضيع التي تذكرها رسائلك most.">Topics your own messages mention most.</p>
+            <div id="topics" class="space-y-3">
+              <p class="font-body-sm text-body-sm text-outline" data-ar="لا توجد مواضيع بعد — محادثاتك will shape this list.">No themes yet — your conversations will shape this list.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent conversations -->
+      <section class="bg-surface-container-lowest rounded-3xl p-7 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-headline-sm text-headline-sm text-primary font-bold" data-ar="المحادثات الأخيرة">Recent Conversations</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant" data-ar="تابع من حيث توقفت">Continue where you left off</p>
+          </div>
+          <a href="/chat" class="font-label-md text-label-md text-primary font-semibold hover:underline" data-ar="عرض الكل">View all</a>
+        </div>
+        <div id="recent" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <p class="font-body-sm text-body-sm text-outline" data-ar="لا توجد محادثات بعد.">No conversations yet.</p>
+        </div>
+      </section>
+
+      <p class="text-center font-label-sm text-label-sm text-outline pb-4" data-ar="هذه اللوحة reflect self-reported mood and activity. It is not a diagnosis or a substitute for professional care.">This dashboard reflects self-reported mood and activity. It is not a diagnosis or a substitute for professional care.</p>
+    </div>
+  </main>
+</div>
+
+<script src="/static/app.js"></script>
+<script src="/static/chatbot.js"></script>
+<script>
+(function () {
+  let stats = null;
+  let days = 30;
+  let recent = [];
+
+  function metricTone(tone) { return tone == null ? '—' : tone; }
+
+  function renderChart(series) {
+    const wrap = document.getElementById('chart-wrap');
+    const points = series.filter(function (d) { return d.mood != null; });
+    if (points.length < 2) {
+      wrap.innerHTML = '<div class="h-full flex flex-col items-center justify-center gap-2 text-center">' +
+        '<span class="material-symbols-outlined text-[32px] text-outline-variant">show_chart</span>' +
+        '<p class="font-body-sm text-body-sm text-on-surface-variant">' + Sano.t('A few more check-ins will draw your trend.', 'بضعة تسجيلات more سترسم اتجاهك.') + '</p></div>';
+      return;
+    }
+    const w = 540, h = 180, pad = 12;
+    const maxCount = Math.max.apply(null, series.map(function (d) { return d.messages || 0; }).concat([1]));
+    const x = function (i) { return pad + (i * (w - pad * 2)) / (series.length - 1); };
+    const yMood = function (v) { return h - pad - (v / 100) * (h - pad * 2); };
+    const yCount = function (v) { return h - pad - (v / maxCount) * (h - pad * 2) * 0.55; };
+
+    let path = '', area = '';
+    let started = false;
+    series.forEach(function (d, i) {
+      if (d.mood == null) return;
+      const px = x(i), py = yMood(d.mood);
+      path += (started ? ' L ' : 'M ') + px + ' ' + py;
+      started = true;
+    });
+    if (path) area = path + ' L ' + x(series.length - 1) + ' ' + (h - pad) + ' L ' + pad + ' ' + (h - pad) + ' Z';
+    const activity = series.map(function (d, i) { return x(i) + ' ' + yCount(d.messages || 0); }).join(' L ');
+    const dots = series.map(function (d, i) {
+      if (d.mood == null) return '';
+      return '<circle cx="' + x(i) + '" cy="' + yMood(d.mood) + '" r="3.5" fill="#ffffff" stroke="#003632" stroke-width="2"></circle>';
+    }).join('');
+
+    wrap.innerHTML = '<svg class="w-full h-full" viewBox="0 0 ' + w + ' ' + h + '" fill="none" preserveAspectRatio="none">' +
+      [0.25, 0.5, 0.75].map(function (f) {
+        return '<line x1="0" x2="' + w + '" y1="' + h * f + '" y2="' + h * f + '" stroke="#e2eaea" stroke-dasharray="3 3"></line>';
+      }).join('') +
+      '<path d="M ' + activity + '" stroke="#adceb9" stroke-width="2" stroke-linecap="round" opacity=".8"></path>' +
+      (area ? '<path d="' + area + '" fill="rgba(0,54,50,0.08)"></path>' : '') +
+      (path ? '<path d="' + path + '" stroke="#003632" stroke-width="3" stroke-linecap="round"></path>' : '') +
+      dots + '</svg>';
+
+    const axis = document.getElementById('chart-axis');
+    axis.innerHTML = [series[0], series[Math.floor(series.length / 2)], series[series.length - 1]]
+      .map(function (d) { return '<span>' + new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span>'; })
+      .join('');
+
+    const first = points[0].mood, last = points[points.length - 1].mood;
+    const delta = Math.round(last - first);
+          document.getElementById('insight-text').textContent =
+      Sano.t('Your mood check-ins moved ', ' moved mood check-ins Your ') + (delta >= 0 ? Sano.t('up ', 'up ') : Sano.t('down ', 'down ')) + Math.abs(delta) +
+      Sano.t(' points across the last ', ' points across the last ') + days + Sano.t(' days. This is self-reported, not a clinical measure.', ' days. This is self-reported, not a clinical measure.');
+  }
+
+  function renderTopics(topics) {
+    const el = document.getElementById('topics');
+    if (!topics || !topics.length) {       el.innerHTML = '<p class="font-body-sm text-body-sm text-outline">' + Sano.t('No themes yet — your conversations will shape this list.', 'لا توجد مواضيع بعد — محادثاتك ستشكل هذه القائمة.') + '</p>'; return; }
+    el.innerHTML = topics.map(function (topic) {
+      return '<div class="space-y-1">' +
+        '<div class="flex items-center justify-between text-label-sm"><span class="font-medium text-on-surface">' + Sano.esc(topic.label) + '</span>' +
+        '<span class="text-on-surface-variant">' + topic.pct + '%</span></div>' +
+        '<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden"><div class="bg-secondary h-full rounded-full" style="width:' + topic.pct + '%"></div></div></div>';
+    }).join('');
+  }
+
+  function renderRecent(conversations) {
+    const el = document.getElementById('recent');
+    if (!conversations.length) { el.innerHTML = '<p class="font-body-sm text-body-sm text-outline">' + Sano.t('No conversations yet. Start your first reflection in the chat.', 'لا توجد محادثات بعد. ابدأ تأملك الأول في المحادثة.') + '</p>'; return; }
+    el.innerHTML = conversations.slice(0, 4).map(function (conv) {
+      return '<a href="/chat?c=' + conv.id + '" class="p-4 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-3">' +
+        '<div class="w-10 h-10 rounded-2xl bg-secondary-container flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></div>' +
+        '<div class="min-w-0 flex-1"><div class="font-label-md text-label-md font-semibold text-on-surface truncate">' + Sano.esc(conv.title) + '</div>' +
+        '<div class="font-label-sm text-label-sm text-on-surface-variant">' + Sano.timeAgo(conv.updated_at) + ' · ' + conv.message_count + ' ' + Sano.t('messages', 'رسائل') + '</div></div>' +
+        '<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span></a>';
+    }).join('');
+  }
+
+  async function load(daysValue) {
+    days = daysValue || days;
+    try {
+      const data = await Sano.api('/api/stats?days=' + days);
+      stats = data;
+      document.getElementById('metric-tone').textContent = metricTone(data.tone);
+      document.getElementById('tone-bar').style.width = (data.tone || 0) + '%';
+      document.getElementById('metric-stress').textContent = data.stress == null ? '—' : data.stress;
+      document.getElementById('stress-bar').style.width = (data.stress || 0) + '%';
+      document.getElementById('metric-streak').textContent = data.streak;
+      document.getElementById('streak-note').textContent = data.active_today
+        ? Sano.t('You checked in today. Beautiful consistency.', 'لقد سجّلت اليوم. اتساق جميل.')
+        : Sano.t('A short check-in today keeps the rhythm going.', 'تسجيل قصير اليوم يحافظ على الإيقاع.');
+      document.getElementById('metric-messages').textContent = data.messages;
+      document.getElementById('metric-conversations').textContent = data.conversations;
+      document.getElementById('metric-days').textContent = data.care_days;
+      renderChart(data.series);
+      renderTopics(data.topics);
+      const last = data.recent_moods && data.recent_moods[0];
+      document.getElementById('checkin-note').textContent = last
+        ? Sano.t('Last check-in: ', 'آخر تسجيل: ') + last.mood + ' · ' + Sano.timeAgo(last.created_at)
+        : Sano.t('Your last check-in will appear here.', 'سيظهر آخر تسجيل هنا.');
+    } catch (err) {
+      if (err.status === 401) { Sano.redirect('/signin'); return; }
+      Sano.toast(err.message);
+    }
+  }
+
+  document.getElementById('logout').addEventListener('click', async function () {
+    try { await Sano.api('/api/auth/logout', { method: 'POST' }); } catch (err) {}
+    window.location.href = '/signin';
+  });
+  document.getElementById('crisis-button').addEventListener('click', function () {
+    window.location.href = 'tel:16328';
+  });
+  document.querySelectorAll('#timeframe button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('#timeframe button').forEach(function (other) {
+        other.className = 'px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap';
+      });
+      button.className = 'px-3.5 py-1 rounded-full bg-primary text-on-primary font-semibold shadow-sm transition-all whitespace-nowrap';
+      load(Number(button.dataset.days));
+    });
+  });
+  document.querySelectorAll('.mood-btn').forEach(function (button) {
+    button.addEventListener('click', async function () {
+      try {
+        await Sano.api('/api/mood', { method: 'POST', body: { mood: button.dataset.mood, score: Number(button.dataset.score) } });
+        Sano.toast(Sano.t('Check-in saved.', 'تم حفظ التسجيل.'));
+        document.querySelectorAll('.mood-btn').forEach(function (other) {
+          other.classList.remove('bg-secondary-fixed', 'text-on-secondary-fixed', 'ring-2', 'ring-secondary/40');
+        });
+        button.classList.add('bg-secondary-fixed', 'text-on-secondary-fixed', 'ring-2', 'ring-secondary/40');
+        load(days);
+      } catch (err) { Sano.toast(err.message); }
+    });
+  });
+  document.getElementById('search-chats').addEventListener('input', function (event) {
+    const term = event.target.value.toLowerCase();
+    document.querySelectorAll('#conversation-list .conv-row').forEach(function (row) {
+      row.style.display = row.dataset.title.indexOf(term) >= 0 ? '' : 'none';
+    });
+  });
+
+  (async function init() {
+    try {
+      const me = await Sano.api('/api/me');
+      const user = me.user;
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('user-avatar').textContent = Sano.initials(user.name);
+      document.getElementById('header-avatar').textContent = Sano.initials(user.name);
+      document.getElementById('greeting').textContent = Sano.greeting() + ', ' + user.name.split(' ')[0];
+      document.getElementById('member-since').textContent = Sano.t('Member since ', 'عضو منذ ') +
+        new Date(user.created_at).toLocaleDateString(Sano.isAr() ? 'ar' : undefined, { month: 'short', year: 'numeric' });
+      const list = await Sano.api('/api/conversations');
+      recent = list.conversations;
+      renderRecent(recent);
+      const container = document.getElementById('conversation-list');
+      container.innerHTML = recent.length
+        ? recent.slice(0, 12).map(function (conv) {
+            return '<a href="/chat?c=' + conv.id + '" data-title="' + Sano.esc(conv.title.toLowerCase()) + '" class="conv-row flex items-center gap-2 px-3 py-2 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors truncate">' +
+              '<span class="material-symbols-outlined text-[16px] text-secondary shrink-0">chat_bubble</span><span class="truncate">' + Sano.esc(conv.title) + '</span></a>';
+          }).join('')
+        : '<div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline">' + Sano.t('Your conversations will appear here.', 'ستظهر محادثاتك هنا.') + '</div>';
+      document.getElementById('care-focus').textContent = me.stats && me.stats.topics && me.stats.topics.length
+        ? Sano.t('Care focus: ', 'محور العناية: ') + me.stats.topics.slice(0, 2).map(function (t) { return t.label; }).join(' & ') + Sano.t('. Every reflection makes this picture clearer.', '. كل تأمل makes this picture clearer.')
+        : Sano.t('Start a reflection and Sano will gently map what matters most to you.', 'ابدأ تأمالاً وسانو will gently map what matters most to you.');
+      load(30);
+    } catch (err) {
+      if (err.status === 401) { Sano.redirect('/signin'); return; }
+      Sano.toast(Sano.t('Could not load your dashboard.', 'تعذر تحميل لوحتك.'));
+    }
+  })();
+})();
+</script>
+</body>
+</html>

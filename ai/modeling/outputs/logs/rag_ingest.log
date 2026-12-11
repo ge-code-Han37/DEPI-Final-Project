@@ -1,0 +1,57 @@
+Ignoring wrong pointing object 6 0 (offset 0)
+Ignoring wrong pointing object 8 0 (offset 0)
+Ignoring wrong pointing object 10 0 (offset 0)
+Ignoring wrong pointing object 12 0 (offset 0)
+Ignoring wrong pointing object 20 0 (offset 0)
+Ignoring wrong pointing object 22 0 (offset 0)
+Ignoring wrong pointing object 24 0 (offset 0)
+Ignoring wrong pointing object 26 0 (offset 0)
+Ignoring wrong pointing object 31 0 (offset 0)
+Ignoring wrong pointing object 33 0 (offset 0)
+Ignoring wrong pointing object 35 0 (offset 0)
+Ignoring wrong pointing object 37 0 (offset 0)
+Ignoring wrong pointing object 39 0 (offset 0)
+Ignoring wrong pointing object 41 0 (offset 0)
+Ignoring wrong pointing object 46 0 (offset 0)
+Ignoring wrong pointing object 49 0 (offset 0)
+Ignoring wrong pointing object 51 0 (offset 0)
+Ignoring wrong pointing object 75 0 (offset 0)
+Ignoring wrong pointing object 77 0 (offset 0)
+Ignoring wrong pointing object 79 0 (offset 0)
+Ignoring wrong pointing object 110 0 (offset 0)
+Ignoring wrong pointing object 112 0 (offset 0)
+Ignoring wrong pointing object 136 0 (offset 0)
+Ignoring wrong pointing object 182 0 (offset 0)
+Ignoring wrong pointing object 300 0 (offset 0)
+Ignoring wrong pointing object 302 0 (offset 0)
+Ignoring wrong pointing object 345 0 (offset 0)
+Ignoring wrong pointing object 351 0 (offset 0)
+Ignoring wrong pointing object 362 0 (offset 0)
+Ignoring wrong pointing object 364 0 (offset 0)
+Ignoring wrong pointing object 369 0 (offset 0)
+Ignoring wrong pointing object 374 0 (offset 0)
+{
+  "documents": 14,
+  "pages_extracted": 2000,
+  "pages_with_text": 1744,
+  "chunks": 4221,
+  "chars_total": 3761992,
+  "backend": "tfidf",
+  "build_seconds": 103.6
+}
+
+per-document coverage:
+  9789240008106-eng.pdf                                        pages=264  chars=344058   empty=1
+  9789240035119-eng.pdf                                        pages=256  chars=340381   empty=14
+  9789240084278-eng.pdf                                        pages=184  chars=498670   empty=4
+  9789240120785-eng.pdf                                        pages=156  chars=294076   empty=8
+  9789241549790-eng.pdf                                        pages=174  chars=296426   empty=9
+  B09738-eng.pdf                                               pages=137  chars=120455   empty=0
+  VADODMDDCPGFinal508.pdf                                      pages=159  chars=450995   empty=0
+  WHO_MSD_MER_18.5_eng.pdf                                     pages=140  chars=264220   empty=3
+  depression-in-adults-treatment-and-management-pdf-6614383230 pages=111  chars=172289   empty=0
+  generalised-anxiety-disor-der-and-panic-disorder-in-adults-m pages=42   chars=71014    empty=0
+  iris.who.int_server_api_core_bitstreams_65bb7c04-5180-4773-a pages=132  chars=0        empty=132
+  jamapsychiatry-e250482-s001.pdf                              pages=130  chars=317767   empty=0
+  mmc1.docx                                                    pages=1    chars=4682     empty=0
+  str1_str2_evidence_profile_v3_0(20122023)_eb.pdf             pages=114  chars=167264   empty=0

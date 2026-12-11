@@ -1,0 +1,27 @@
+SANO / DASS-42 experiment report
+experiment_id : adults__stress__t2__r1__lr__country_off__balanced
+variant       : adults
+target        : Stress
+task          : t2 (binary: Normal vs at-least-Mild)
+regime        : r1 (demographic-only baseline)
+model         : LogisticRegression
+country       : off
+weighting     : balanced
+n_features    : 13
+features      : ['age', 'familysize', 'source', 'education', 'urban', 'gender', 'engnat', 'hand', 'religion', 'orientation', 'race', 'voted', 'married']
+
+Held-out test set (n=6500)
+               precision    recall  f1-score   support
+
+At-least-Mild       0.74      0.59      0.65      4419
+       Normal       0.39      0.56      0.46      2081
+
+     accuracy                           0.58      6500
+    macro avg       0.56      0.57      0.56      6500
+ weighted avg       0.63      0.58      0.59      6500
+
+Macro OvR ROC-AUC: 0.6152
+Accuracy: 0.5783   Balanced accuracy: 0.5730
+Macro F1: 0.5567   Weighted F1: 0.5919
+
+Intended use: questionnaire-based severity estimation. Not a diagnostic tool.
