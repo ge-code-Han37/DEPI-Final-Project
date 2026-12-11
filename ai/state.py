@@ -419,6 +419,23 @@ def _is_clear_safety_answer(folded):
     return False
 
 
+def _is_crisis_deescalation(folded):
+    """Return True when the user clearly reassures safety or shifts to normal conversation."""
+    txt = (folded or "").strip()
+    if not txt:
+        return False
+    reassuring_cues = (
+        "تمام", "انا تمام", "انا كويس", "انا كويسه", "انا بخير",
+        "بقيت احسن", "دلوقتي احسن", "احسن دلوقتي", "هديت", "اطمنت",
+        "مش في خطر", "مفيش خطر", "مش هذي نفسي", "مش هاذي نفسي",
+        "مش هانتحر", "مش هقتل نفسي", "موضوع تاني", "حاجه تانيه",
+        "حاجه بحبها", "نتكلم عن", "i am fine", "i'm fine", "im fine",
+        "i am okay", "i'm okay", "im okay", "feeling better", "no danger",
+        "not in danger", "talk about something else",
+    )
+    return any(fold(c) in txt for c in reassuring_cues)
+
+
 @dataclass
 class ConversationState:
     stage: str = "greeting"
@@ -491,6 +508,20 @@ class ConversationState:
     symptom_onset_linked_to_loss: bool = False
     event_onset_link: bool = False
 
+    def reset_crisis(self):
+        self.crisis_mode_active = False
+        self.suicidal_ideation_detected = False
+        self.immediate_danger_assessed = True
+        self.plan_or_intent_assessed = True
+        self.means_access_assessed = True
+        self.crisis_question_step = 0
+        self.safety = "ok"
+        self.safety_status = "safe"
+        self.safety_assessment_status = "completed"
+        self.current_priority = "support"
+        if self.stage == "crisis":
+            self.stage = "exploring"
+
     def observe(self, message, intent=None, verdict=None):
         self.turn += 1
         text = message or ""
@@ -530,16 +561,12 @@ class ConversationState:
                 elif self.crisis_question_step == 2:
                     self.means_access_assessed = True
                 self.crisis_question_step = min(self.crisis_question_step + 1, 3)
-            if _is_clear_safety_answer(folded_now) and not recurring and not refusal:
-                self.immediate_danger_assessed = True
-                self.plan_or_intent_assessed = True
-                self.means_access_assessed = True
-                self.crisis_mode_active = False
-                self.safety = "ok"
-                self.safety_status = "safe"
-                self.safety_assessment_status = "completed"
-                self.stage = "exploring"
-                self.current_priority = "support"
+            if (
+                (_is_clear_safety_answer(folded_now) or _is_crisis_deescalation(folded_now))
+                and not recurring
+                and not refusal
+            ):
+                self.reset_crisis()
             else:
                 self.safety = "crisis"
                 self.safety_status = "crisis"
@@ -1118,8 +1145,6 @@ class ConversationState:
         return self.turn >= 3
 
     def assessment_ready(self):
-        # Never offer DASS-42 during active crisis, safety screening, medical
-        # urgency, bereavement, or after it has already been offered/handled.
         if self.assessment.get("status") != "not_offered":
             return False
         if self.safety == "crisis" or self.crisis_mode_active:

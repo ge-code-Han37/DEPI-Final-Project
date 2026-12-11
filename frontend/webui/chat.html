@@ -1,538 +1,641 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Sano — AI Companion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="/static/theme.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SANO — Chat</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
-<aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 hidden lg:flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
-  <div class="flex flex-col h-full overflow-hidden">
-    <div class="h-16 px-6 flex items-center justify-between shrink-0">
-      <a class="flex items-center gap-3" href="/">
-        <img alt="Sano logo" class="h-8 w-auto object-contain" src="/static/logo.png"/>
-        <span class="font-headline-sm text-headline-sm text-primary tracking-tight font-semibold">Sano</span>
-      </a>
-      <a href="/dashboard" aria-label="Well-being dashboard" class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors">
-        <span class="material-symbols-outlined text-[20px]">spa</span>
-      </a>
-    </div>
-    <div class="px-4 pt-2 pb-4 space-y-3 shrink-0">
-      <button id="new-chat" class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-container px-4 py-3 rounded-full font-label-lg text-label-lg transition-colors shadow-sm">
-        <span class="material-symbols-outlined text-[18px]">add</span><span data-ar="محادثة جديدة">New Conversation</span>
-      </button>
-      <div class="relative flex items-center">
-        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]">search</span>
-        <input id="search-chats" class="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant pl-9 pr-4 py-2 rounded-xl font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-high transition-colors" placeholder="Search chats..." data-ar-placeholder="بحث في المحادثات..." type="text"/>
-      </div>
-    </div>
-    <div class="px-4 pb-2 shrink-0">
-      <nav class="space-y-1">
-        <a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors bg-secondary-container text-on-secondary-container font-semibold" href="/chat">
-          <span class="material-symbols-outlined text-[20px]">chat_bubble</span><span data-ar="محادثة الرفيق">AI Companion Chat</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" href="/dashboard">
-          <span class="material-symbols-outlined text-[20px]">spa</span><span data-ar="لوحة Well-Being">Well-Being Dashboard</span>
-        </a>
-      </nav>
-    </div>
-    <div class="flex-1 overflow-y-auto px-4 py-2 space-y-4" id="conversation-list">
-      <div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline" data-ar="جاري تحميل محادثاتك…">Loading your conversations…</div>
-    </div>
-    <div class="p-4 shrink-0">
-      <div class="bg-surface-container-lowest p-3 rounded-2xl flex items-center justify-between shadow-soft">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="user-avatar" class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-lg shrink-0">S</div>
-          <div class="min-w-0">
-            <div id="user-name" class="font-label-md text-label-md font-semibold text-on-surface truncate" data-ar="مساحتك">Your space</div>
-            <div class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed" data-ar="خاص">Private</div>
-          </div>
-        </div>
-        <button id="account-menu-button" aria-label="Account options" class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container transition-colors">
-          <span class="material-symbols-outlined text-[20px]">tune</span>
-        </button>
-      </div>
-      <div id="account-menu" class="hidden mt-2 bg-surface-container-lowest rounded-2xl shadow-soft overflow-hidden">
-        <a href="/dashboard" class="flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[18px]">insights</span><span data-ar="لوحة Well-Being">Well-being dashboard</span></a>
-        <a href="/api/export" class="flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[18px]">download</span><span data-ar="تصدير بياناتي">Export my data</span></a>
-        <button id="logout" class="w-full flex items-center gap-2 px-4 py-2.5 font-body-sm text-body-sm text-error hover:bg-error-container/40 text-left"><span class="material-symbols-outlined text-[18px]">logout</span><span data-ar="تسجيل الخروج">Sign out</span></button>
-      </div>
-    </div>
-  </div>
-</aside>
-
-<div class="lg:pl-72 min-h-screen flex flex-col">
-  <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] z-40 flex items-center justify-between px-4 md:px-8">
-    <div class="flex items-center gap-3">
-      <a href="/dashboard" class="lg:hidden flex items-center gap-2">
-        <img alt="Sano logo" class="h-7 w-auto object-contain" src="/static/logo.png"/>
-        <span class="font-headline-sm text-headline-sm text-primary font-semibold">Sano</span>
-      </a>
-      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed">
-        <span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
-        <span class="font-label-sm text-label-sm font-medium" data-ar="جلسة مشفرة خاصة">Private encrypted session</span>
-      </div>
-    </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="lang-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold" title="Switch language">EN</button>
-      <button id="theme-toggle" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Toggle theme">
-        <span class="material-symbols-outlined text-[18px]" id="theme-icon">dark_mode</span>
-      </button>
-      <button id="crisis-button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors font-label-sm text-label-sm font-medium">
-        <span class="material-symbols-outlined text-[16px]">sos</span><span>Crisis Resources</span>
-      </button>
-      <a href="/dashboard" class="lg:hidden w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md" id="mobile-avatar">S</a>
-      <a href="/dashboard" class="hidden lg:flex w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container items-center justify-center font-label-md" id="header-avatar">S</a>
+<body class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="chat.html">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>
+        <span class="brand-name" data-i18n="appName">SANO</span>
+        <span class="brand-tag" data-i18n="tagline">Mental health support &amp; self-reflection</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="chat.html" class="active" data-i18n="navChat">Chat</a>
+      <a href="checkin.html" data-i18n="navCheckin">Check-in</a>
+      <a href="history.html" data-i18n="navHistory">History</a>
+      <a href="about.html" data-i18n="navAbout">How SANO works</a>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="dass-open-btn">DASS-42</button>
+      <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">العربية</button>
     </div>
   </header>
 
-  <main class="relative pt-16 bg-surface min-h-screen">
-    <div class="w-full max-w-7xl mx-auto px-4 md:px-8 py-6">
-      <div class="bg-surface-container-lowest rounded-3xl p-4 md:p-8 shadow-soft min-h-[calc(100vh-7.5rem)] flex flex-col">
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
+      <div class="sidebar-top">
+        <button type="button" class="btn btn-primary" id="new-chat-btn" style="width:100%" data-i18n="newChat">New chat</button>
+      </div>
+      <div class="sidebar-section-title" data-i18n="history">Recent chats</div>
+      <div class="conv-list" id="conv-list"></div>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-chat-btn" style="width:100%" data-i18n="clearChat">Clear chat</button>
+      </div>
+    </aside>
 
-        <header class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-4 border-b border-surface-container">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface">
-              <span id="status-dot" class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-              <span id="status-label" class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary" data-ar="سانو نشط">Sano Active</span>
-            </div>
-            <span id="model-chip" class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm" data-ar="سانو متعاطف">Sano Compassionate</span>
-            <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span><span data-ar="مساحة تأمل خاصة">Private Reflection Space</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="/api/export" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high transition-colors text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm" title="Export session transcript">
-              <span class="material-symbols-outlined text-[16px]">ios_share</span><span data-ar="تصدير السجل">Export Log</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-all font-label-sm text-label-sm font-semibold" href="tel:16328">
-              <span class="material-symbols-outlined text-[15px]">phone_in_talk</span><span data-ar="خط المساعدة: 16328">Hotline: 16328</span>
-            </a>
-          </div>
-        </header>
+    <main class="chat-main">
+      <div class="crisis-banner" id="crisis-banner" role="alert">
+        <strong data-i18n="crisisTitle">Immediate support is available</strong>
+        <p data-i18n="crisisBody">You do not have to carry this alone. Please reach out to someone you trust or contact local emergency services right now.</p>
+        <p class="crisis-lines" data-i18n="egyptLine"></p>
+        <p class="crisis-lines" data-i18n="intlLine"></p>
+      </div>
 
-        <div id="messages" class="flex-1 flex flex-col gap-6 pb-4 w-full max-w-4xl mx-auto"></div>
+      <div class="banner" id="error-banner" role="status"></div>
 
-        <div class="mt-3">
-          <div id="suggestions" class="flex flex-wrap items-center gap-2 pb-3"></div>
-          <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest to-transparent">
-            <div class="w-full mx-auto flex flex-col gap-2">
-              <div class="bg-surface-container-low focus-within:bg-surface-container-lowest focus-within:shadow-lift rounded-3xl p-3 transition-all shadow-sm">
-                <div class="flex items-center gap-2 px-2 pb-2">
-                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label-sm shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-secondary"></span>
-                    <span data-ar="المزاج: ">Mood: </span><strong class="font-semibold text-primary" id="mood-label" data-ar="تأملي">Reflective</strong>
-                  </div>
-                  <button id="change-mood" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-outline hover:text-on-surface hover:bg-surface-container transition-colors font-label-sm">
-                    <span class="material-symbols-outlined text-[15px]">add_reaction</span><span data-ar="تغيير المزاج">Change Mood</span>
-                  </button>
-                  <div class="ml-auto font-label-sm text-outline hidden sm:flex items-center gap-1">
-                                          <span class="material-symbols-outlined text-[14px]">lock</span><span data-ar="خاص · محفوظ في خزانتك">Private &amp; saved to your vault</span>
-                  </div>
-                </div>
-                <div class="px-2">
-                  <textarea id="chat-input" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none resize-none leading-relaxed max-h-40" placeholder="Message Sano… (Enter to send, Shift+Enter for new line)" data-ar-placeholder="رسالة إلى سانو… (Enter للإرسال، Shift+Enter لسطر جديد)" rows="2"></textarea>
-                </div>
-                <div class="flex items-center justify-between px-2 pt-2">
-                  <div class="flex items-center gap-1.5">
-                    <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Coping tools" id="tools-button">
-                      <span class="material-symbols-outlined text-[20px]">library_books</span>
-                    </button>
-                    <button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Grounding exercise" id="breath-button">
-                      <span class="material-symbols-outlined text-[20px]">air</span>
-                    </button>
-                    <span class="h-4 w-px bg-outline-variant mx-1"></span>
-                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md text-outline font-label-sm">
-                      <kbd class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-[11px]">↵</kbd><span data-ar="إرسال">Send</span>
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button class="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-all active:scale-95 shadow-sm disabled:opacity-50" id="send-button" title="Send message">
-                      <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between px-4 text-outline font-label-sm">
-                <span data-ar="اضغط Enter للتأمل مع سانو">Press <kbd class="font-semibold text-on-surface-variant">Enter</kbd> to reflect with Sano</span>
-                <span data-ar="الجلسة تُحفظ تلقائياً في خزانتك الخاصة">Session auto-saves to your private vault</span>
-              </div>
-            </div>
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-inner" id="chat-inner">
+          <div class="empty-state" id="empty-state">
+            <h1 id="empty-title"></h1>
+            <p id="empty-body"></p>
+            <div class="prompt-grid" id="prompt-grid"></div>
           </div>
+          <div class="messages" id="messages"></div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer-box" id="composer">
+          <textarea id="msg-input" rows="1" placeholder="Write what is on your mind…"></textarea>
+          <button type="submit" class="send-btn" id="send-btn" data-i18n="send">Send</button>
+        </form>
+        <div class="composer-foot">
+          <span class="disclaimer" data-i18n="disclaimer"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- DASS-42 Self-Report Questionnaire Modal -->
+  <div class="modal-backdrop" id="dass-modal" role="dialog" aria-modal="true" aria-labelledby="dass-modal-title" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;align-items:center;justify-content:center;padding:16px;">
+    <div class="modal-card" style="background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+      <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h2 id="dass-modal-title" style="margin:0;font-size:1.05rem;">DASS-42 Questionnaire</h2>
+          <p id="dass-modal-sub" style="margin:4px 0 0;font-size:0.85rem;color:#64748b;"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="dass-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div style="padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+        <span id="dass-scale-legend">1: Did not apply · 2: Some of the time · 3: Good part of the time · 4: Most of the time</span>
+        <span id="dass-progress-label" style="font-weight:600;">42 / 42</span>
+      </div>
+      <div id="dass-items-list" style="padding:14px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="dass-fill-btn">Sample fill</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="dass-reset-btn">Reset (1)</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="dass-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="dass-submit-btn">Submit DASS-42</button>
         </div>
       </div>
     </div>
-  </main>
-</div>
+  </div>
 
-<script src="/static/app.js"></script>
-<script>
-(function () {
-  const messagesEl = document.getElementById('messages');
-  const listEl = document.getElementById('conversation-list');
-  const input = document.getElementById('chat-input');
-  const sendBtn = document.getElementById('send-button');
-  const search = document.getElementById('search-chats');
-  const suggestionsEl = document.getElementById('suggestions');
-  const moodLabel = document.getElementById('mood-label');
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const S = window.Sano;
+      const STORAGE_KEY = "sano_chat_v1";
+      const DASS_TOTAL_ITEMS = 42;
 
-  const MOODS = [
-    { label: 'Reflective', ar: 'تأملي', score: 55 },
-    { label: 'Overwhelmed', ar: 'مرهق', score: 30 },
-    { label: 'Anxious', ar: 'قلق', score: 35 },
-    { label: 'Calm & grounded', ar: 'هادئ ومتماسك', score: 80 },
-    { label: 'Hopeful', ar: 'متفائل', score: 72 }
-  ];
-  let moodIndex = 0;
-  let user = null;
-  let conversations = [];
-  let currentConversation = null;
-  let busy = false;
+      const state = {
+        conversations: [],
+        activeId: null,
+        messages: [],
+        sending: false,
+        dassScores: Array(DASS_TOTAL_ITEMS).fill(1),
+      };
 
-  const SUGGESTIONS = [
-    { en: 'I feel overwhelmed and cannot switch off', ar: 'أشعر بالإرهاق ولا أستطيع التوقف' },
-    { en: 'Help me slow down my breathing', ar: 'ساعدني على إبطاء تنفسي' },
-    { en: 'اعمل ايه لما القلق يزيد بالليل؟', ar: 'اعمل ايه لما القلق يزيد بالليل؟' },
-    { en: 'How do I talk to a friend about this?', ar: 'كيف أتحدث مع صديق عن هذا؟' }
-  ];
+      const el = {
+        convList: document.getElementById("conv-list"),
+        messages: document.getElementById("messages"),
+        emptyState: document.getElementById("empty-state"),
+        emptyTitle: document.getElementById("empty-title"),
+        emptyBody: document.getElementById("empty-body"),
+        promptGrid: document.getElementById("prompt-grid"),
+        composer: document.getElementById("composer"),
+        input: document.getElementById("msg-input"),
+        sendBtn: document.getElementById("send-btn"),
+        newChatBtn: document.getElementById("new-chat-btn"),
+        clearChatBtn: document.getElementById("clear-chat-btn"),
+        crisisBanner: document.getElementById("crisis-banner"),
+        errorBanner: document.getElementById("error-banner"),
+        chatScroll: document.getElementById("chat-scroll"),
+        langToggle: document.getElementById("lang-toggle"),
+        dassOpenBtn: document.getElementById("dass-open-btn"),
+        dassModal: document.getElementById("dass-modal"),
+        dassModalTitle: document.getElementById("dass-modal-title"),
+        dassModalSub: document.getElementById("dass-modal-sub"),
+        dassScaleLegend: document.getElementById("dass-scale-legend"),
+        dassProgressLabel: document.getElementById("dass-progress-label"),
+        dassItemsList: document.getElementById("dass-items-list"),
+        dassCloseBtn: document.getElementById("dass-close-btn"),
+        dassCancelBtn: document.getElementById("dass-cancel-btn"),
+        dassFillBtn: document.getElementById("dass-fill-btn"),
+        dassResetBtn: document.getElementById("dass-reset-btn"),
+        dassSubmitBtn: document.getElementById("dass-submit-btn"),
+      };
 
-  function setStatus(status) {
-    const dot = document.getElementById('status-dot');
-    const label = document.getElementById('status-label');
-    const live = status === 'available';
-    dot.className = 'w-2 h-2 rounded-full ' + (live ? 'bg-secondary animate-pulse' : 'bg-error');
-    label.textContent = live ? Sano.t('Sano Active', 'سانو نشط') : Sano.t('Fallback active', 'الوضع الاحتياطي نشط');
-    label.className = 'font-label-sm text-label-sm uppercase tracking-wider font-semibold ' + (live ? 'text-secondary' : 'text-error');
-  }
-
-  function renderSources(sources) {
-    if (!sources || !sources.length) return '';
-    return '<details class="mt-2 text-label-sm text-on-surface-variant">' +
-      '<summary class="cursor-pointer">' + sources.length + ' knowledge-base sources</summary>' +
-      '<ol class="mt-1 pl-4 list-decimal space-y-1">' +
-      sources.map(function (s) { return '<li>' + Sano.esc(s.citation) + '</li>'; }).join('') +
-      '</ol></details>';
-  }
-
-  function addUserMessage(text, when) {
-    const row = document.createElement('div');
-    row.className = 'sano-fade flex justify-end items-start gap-3 pl-8 md:pl-12';
-    row.innerHTML =
-      '<div class="flex flex-col items-end gap-1.5 max-w-xl">' +
-        '<div class="bubble bg-primary text-on-primary rounded-3xl rounded-tr-md px-6 py-4 shadow-sm text-body-md font-body-md leading-relaxed whitespace-pre-wrap"></div>' +
-        '<div class="flex items-center gap-2 pr-2"><span class="font-label-sm text-outline">' + Sano.t('Delivered', 'تم الإرسال') + '</span>' +
-        '<span class="w-1 h-1 rounded-full bg-outline-variant"></span>' +
-        '<span class="font-label-sm text-outline">' + Sano.esc(when ? Sano.time(when) : '') + '</span></div>' +
-      '</div>' +
-      '<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-md shrink-0 mt-1">' +
-        Sano.esc(Sano.initials(user ? user.name : 'You')) + '</div>';
-    row.querySelector('.bubble').textContent = text;
-    messagesEl.appendChild(row);
-    scrollDown();
-  }
-
-  function addAssistantMessage(message) {
-    const crisis = message.safety === 'crisis';
-    const row = document.createElement('div');
-    row.className = 'sano-fade flex justify-start items-start gap-3 pr-4 md:pr-8';
-    row.innerHTML =
-      '<div class="w-10 h-10 rounded-2xl ' + (crisis ? 'bg-error-container text-on-error-container' : 'bg-secondary-container text-primary') +
-        ' flex items-center justify-center shrink-0 shadow-sm mt-1">' +
-        (crisis ? '<span class="material-symbols-outlined text-[22px]" style="font-variation-settings:\'FILL\' 1;">health_and_safety</span>' : '<img alt="Sano" class="w-7 h-7 object-contain" src="/static/logo.png"/>') + '</div>' +
-      '<div class="flex flex-col gap-2 max-w-2xl min-w-0">' +
-        '<div class="' + (crisis
-          ? 'bg-error-container/60 text-on-error-container border border-error/20'
-          : 'bg-surface-container-low text-on-surface') +
-          ' rounded-3xl rounded-tl-md px-6 py-5 shadow-sm text-body-md font-body-md leading-relaxed sano-msg"></div>' +
-        '<div class="flex items-center justify-between px-3">' +
-          '<div class="flex items-center gap-1 text-on-surface-variant">' +
-            '<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors copy-btn" title="Copy reflection"><span class="material-symbols-outlined text-[18px]">content_copy</span></button>' +
-            '<span class="font-label-sm text-outline ml-1">' + Sano.esc(Sano.time(message.created_at)) + '</span>' +
-          '</div>' +
-          '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm">' +
-            '<span class="material-symbols-outlined text-[16px]">verified_user</span><span>' + Sano.t('Grounded in sources', 'مدعوم بمصادر') + '</span></span>' +
-        '</div></div>';
-    const body = row.querySelector('.sano-msg');
-    body.innerHTML = Sano.formatText(message.content) + renderSources(message.sources);
-    row.querySelector('.copy-btn').addEventListener('click', function () {
-      navigator.clipboard.writeText(message.content);
-      Sano.toast(Sano.t('Reflection copied.', 'تم نسخ التأمل.'));
-    });
-    messagesEl.appendChild(row);
-    scrollDown();
-  }
-
-  function typingRow() {
-    const row = document.createElement('div');
-    row.className = 'flex justify-start items-start gap-3';
-    row.id = 'typing-row';
-    row.innerHTML =
-      '<div class="w-10 h-10 rounded-2xl bg-secondary-container flex items-center justify-center shrink-0 mt-1">' +
-      '<img alt="Sano" class="w-7 h-7 object-contain" src="/static/logo.png"/></div>' +
-      '<div class="bg-surface-container-low rounded-3xl rounded-tl-md px-5 py-4 flex gap-1.5 items-center">' +
-      '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
-    messagesEl.appendChild(row);
-    scrollDown();
-    return row;
-  }
-
-  function scrollDown() { messagesEl.scrollTop = messagesEl.scrollHeight; window.scrollTo({ top: document.body.scrollHeight }); }
-
-  function banner() {
-    return '<div class="flex items-start gap-3 p-4 rounded-2xl bg-surface-container-low text-on-surface-variant text-body-sm font-body-sm">' +
-      '<img alt="Sano" class="w-5 h-5 object-contain shrink-0 mt-0.5" src="/static/logo.png"/>' +
-      '<div class="flex-1 leading-relaxed"><span class="font-semibold text-on-surface">Safe Space Guidance:</span> ' +
-      'Sano is your gentle AI wellness companion for mindful reflection and grounding rituals. It does not replace medical diagnostics or therapy. ' +
-      'If you are in immediate distress, free confidential support is available via the <a class="font-semibold text-primary underline underline-offset-2" href="tel:16328">16328 Hotline</a>.</div></div>';
-  }
-
-  function welcome() {
-    messagesEl.innerHTML = banner() +
-      '<div class="flex flex-col items-center text-center gap-4 py-10">' +
-        '<div class="w-16 h-16 rounded-3xl bg-secondary-container flex items-center justify-center text-primary overflow-hidden">' +
-          '<img alt="Sano" class="w-12 h-12 object-contain" src="/static/logo.png"/></div>' +
-        '<h2 class="font-headline-md text-headline-md text-primary">' + Sano.greeting() + (user ? ', ' + Sano.esc(user.name.split(' ')[0]) : '') + '.</h2>' +
-        '<p class="font-body-md text-body-md text-on-surface-variant max-w-md">' + Sano.t('This is your quiet space. Share what is on your mind — in your own words, at your own pace. I will listen, ask what matters, and suggest practical next steps.', 'هذه مساحتك الهادئة. شارك ما يدور في ذهنك — بأسلوبك الخاص، على وتيرتك. سأسمعك، وأسأل عما يهم، وأقترح خطوات عملية.') + '</p>' +
-      '</div>';
-  }
-
-  function renderMessages(messages) {
-    messagesEl.innerHTML = banner();
-    if (!messages.length) {
-      messagesEl.innerHTML +=
-        '<div class="flex flex-col items-center text-center gap-4 py-10">' +
-          '<div class="w-16 h-16 rounded-3xl bg-secondary-container flex items-center justify-center text-primary overflow-hidden">' +
-            '<img alt="Sano" class="w-12 h-12 object-contain" src="/static/logo.png"/></div>' +
-          '<h2 class="font-headline-md text-headline-md text-primary">' + Sano.t('A fresh, private conversation.', 'محادثة جديدة و خاصة.') + '</h2>' +
-          '<p class="font-body-md text-body-md text-on-surface-variant max-w-md">' + Sano.t('Tell me what is present for you today. There is no right way to begin.', 'أخبرني ما present for you today. There is no right way to begin.') + '</p></div>';
-      return;
-    }
-    messages.forEach(function (message) {
-      if (message.role === 'user') addUserMessage(message.content, message.created_at);
-      else addAssistantMessage(message);
-    });
-  }
-
-  async function loadConversations(selectId) {
-    const data = await Sano.api('/api/conversations');
-    conversations = data.conversations;
-    renderList();
-    if (selectId) return selectConversation(selectId);
-    if (currentConversation && conversations.some(function (c) { return c.id === currentConversation; })) return;
-    currentConversation = null;
-    welcome();
-  }
-
-  function renderList() {
-    const term = (search.value || '').toLowerCase();
-    const filtered = conversations.filter(function (c) {
-      return !term || c.title.toLowerCase().indexOf(term) >= 0;
-    });
-    if (!filtered.length) {
-      listEl.innerHTML = '<div class="px-3 py-6 text-center font-body-sm text-body-sm text-outline">' +
-        (term ? Sano.t('No conversations match that search.', 'لا توجد محادثات مطابقة للبحث.') : Sano.t('Your conversations will appear here.', 'ستظهر محادثاتك هنا.')) + '</div>';
-      return;
-    }
-    const groups = {};
-    filtered.forEach(function (conv) {
-      const group = Sano.dayGroup(conv.updated_at);
-      (groups[group] = groups[group] || []).push(conv);
-    });
-    listEl.innerHTML = Object.keys(groups).map(function (group) {
-      return '<div class="space-y-1"><div class="font-label-sm text-label-sm text-on-surface-variant px-3 py-1 font-medium uppercase tracking-wider">' +
-        Sano.esc(group) + '</div>' +
-        groups[group].map(function (conv) {
-          const active = conv.id === currentConversation;
-          return '<div class="group flex items-center rounded-lg ' + (active ? 'bg-secondary-container/70' : 'hover:bg-surface-container-high') + '">' +
-            '<button data-conv="' + conv.id + '" class="conv-link flex-1 flex items-center gap-2 px-3 py-2 font-body-sm text-body-sm ' +
-              (active ? 'text-on-secondary-container font-semibold' : 'text-on-surface-variant hover:text-on-surface') + ' transition-colors min-w-0 text-left">' +
-              '<span class="material-symbols-outlined text-[16px] ' + (active ? 'text-primary' : 'text-secondary') + ' shrink-0">chat_bubble</span>' +
-              '<span class="truncate">' + Sano.esc(conv.title || 'New conversation') + '</span></button>' +
-            '<button data-delete="' + conv.id + '" title="Delete conversation" class="delete-conv opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-md text-outline hover:text-error transition-opacity">' +
-              '<span class="material-symbols-outlined text-[15px]">close</span></button></div>';
-        }).join('') + '</div>';
-    }).join('');
-
-    listEl.querySelectorAll('.conv-link').forEach(function (button) {
-      button.addEventListener('click', function () { selectConversation(button.dataset.conv); });
-    });
-    listEl.querySelectorAll('.delete-conv').forEach(function (button) {
-      button.addEventListener('click', async function () {
-        if (!confirm(Sano.t('Delete this conversation permanently?', 'حذف هذه المحادثة نهائياً؟'))) return;
-        try {
-          await Sano.api('/api/conversations/' + button.dataset.delete, { method: 'DELETE' });
-          if (currentConversation === button.dataset.delete) { currentConversation = null; }
-          await loadConversations();
-          Sano.toast(Sano.t('Conversation deleted.', 'تم حذف المحادثة.'));
-        } catch (err) { Sano.toast(err.message); }
-      });
-    });
-  }
-
-  async function selectConversation(convId) {
-    try {
-      const data = await Sano.api('/api/conversations/' + convId);
-      currentConversation = convId;
-      renderMessages(data.messages);
-      renderList();
-      input.focus();
-    } catch (err) {
-      if (err.status === 404) { currentConversation = null; welcome(); }
-      else Sano.toast(err.message);
-    }
-  }
-
-  function renderSuggestions() {
-    suggestionsEl.innerHTML = '<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold mr-1">' + Sano.t('Suggestions:', 'اقتراحات:') + '</span>' +
-      SUGGESTIONS.map(function (s) {
-        const txt = Sano.isAr() ? s.ar : s.en;
-        return '<button class="suggestion px-4 py-2 rounded-full bg-surface-container-low hover:bg-secondary-fixed hover:text-on-secondary-fixed text-on-surface text-label-sm font-label-sm transition-all shadow-sm" data-en="' + Sano.esc(s.en) + '" data-ar="' + Sano.esc(s.ar) + '">' + Sano.esc(txt) + '</button>';
-      }).join('');
-    suggestionsEl.querySelectorAll('.suggestion').forEach(function (button) {
-      button.addEventListener('click', function () {
-        input.value = Sano.isAr() ? button.dataset.ar : button.dataset.en;
-        input.focus();
-        autoSize();
-      });
-    });
-  }
-
-  function autoSize() {
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
-  }
-
-  async function send() {
-    const text = input.value.trim();
-    if (!text || busy) return;
-    busy = true;
-    sendBtn.disabled = true;
-    input.value = '';
-    autoSize();
-    if (!currentConversation) messagesEl.innerHTML = banner();
-    addUserMessage(text, new Date().toISOString());
-    const typing = typingRow();
-    try {
-      const data = await Sano.api('/api/chat', {
-        method: 'POST',
-        body: {
-          message: text,
-          conversation_id: currentConversation || '',
-          mood: MOODS[moodIndex].label,
-          mood_score: MOODS[moodIndex].score
+      function dassCopy() {
+        if (S.isAr()) {
+          return {
+            title: "استبيان DASS-42 للتقييم الذاتي (42 سؤالاً)",
+            sub: "اختر درجة من 1 إلى 4 تعبّر عن مدى انطباق كل عبارة عليك خلال الأسبوع الماضي. هذه النتيجة تقدير لشدة الأعراض وليست تشخيصاً طبياً.",
+            legend: "1: لا ينطبق · 2: ينطبق أحياناً · 3: ينطبق في أوقات ملحوظة · 4: ينطبق غالباً أو طوال الوقت",
+            itemPrefix: "العبارة",
+            itemSuffix: "من 42 — مدى انطباقها عليك خلال الأسبوع الماضي",
+            sampleBtn: "ملء تجريبي",
+            resetBtn: "إعادة ضبط (1)",
+            cancelBtn: "إلغاء",
+            submitBtn: "إرسال إجابات DASS-42",
+            submitMsg: "أرسلت إجاباتي على استبيان DASS-42 (42 سؤالاً).",
+            resultsHeading: "ملخص درجات استبيان DASS-42 (تقدير ذاتي وليس تشخيصاً):",
+            scoreWord: "الدرجة",
+          };
         }
-      });
-      typing.remove();
-      currentConversation = data.conversation_id;
-      addAssistantMessage(data.reply);
-      setStatus(data.llm_status);
-      await loadConversations(currentConversation);
-      if (data.crisis) {
-        Sano.toast(Sano.t('Immediate, confidential help is available — call or text 16328.', 'مساعدة فورية وسرية متاحة — اتصل أو أرسل 16328.'));
+        return {
+          title: "DASS-42 Self-Report Questionnaire (42 Items)",
+          sub: "Select a rating from 1 to 4 for how much each item applied to you over the past week. This reflects a severity band, not a medical diagnosis.",
+          legend: "1: Did not apply · 2: Some of the time · 3: Good part of the time · 4: Most of the time",
+          itemPrefix: "Item",
+          itemSuffix: "of 42 — applied over the past week",
+          sampleBtn: "Sample fill",
+          resetBtn: "Reset (1)",
+          cancelBtn: "Cancel",
+          submitBtn: "Submit DASS-42",
+          submitMsg: "Submitted my DASS-42 questionnaire responses (42 items).",
+          resultsHeading: "DASS-42 Self-Report Summary (Severity estimate, not a diagnosis):",
+          scoreWord: "Score",
+        };
       }
-    } catch (err) {
-      typing.remove();
-      if (err.status === 401) { Sano.redirect('/signin'); return; }
-      const row = document.createElement('div');
-      row.className = 'flex justify-start items-start gap-3';
-      row.innerHTML = '<div class="w-10 h-10 rounded-2xl bg-error-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-on-error-container">error</span></div>' +
-        '<div class="bg-error-container/50 text-on-error-container rounded-3xl rounded-tl-md px-5 py-4 font-body-sm text-body-sm"></div>';
-      row.lastElementChild.textContent = err.message || Sano.t('Something went wrong. Please try again.', 'حدث خطأ ما. يرجى المحاولة مرة أخرى.');
-      messagesEl.appendChild(row);
-    } finally {
-      busy = false;
-      sendBtn.disabled = false;
-      input.focus();
-    }
-  }
 
-  document.getElementById('new-chat').addEventListener('click', function () {
-    currentConversation = null;
-    welcome();
-    renderList();
-    input.focus();
-  });
-  sendBtn.addEventListener('click', send);
-  input.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
-  });
-  input.addEventListener('input', autoSize);
-  search.addEventListener('input', renderList);
-
-  window.addEventListener('sano:langchange', function () {
-    try { moodLabel.textContent = Sano.isAr() ? MOODS[moodIndex].ar : MOODS[moodIndex].label; } catch (e) {}
-    try { renderSuggestions(); } catch (e) {}
-  });
-  document.getElementById('change-mood').addEventListener('click', function () {
-    moodIndex = (moodIndex + 1) % MOODS.length;
-    moodLabel.textContent = Sano.isAr() ? MOODS[moodIndex].ar : MOODS[moodIndex].label;
-    Sano.api('/api/mood', { method: 'POST', body: { mood: MOODS[moodIndex].label, score: MOODS[moodIndex].score } })
-      .then(function () {     Sano.toast(Sano.t('Mood logged for today.', 'تم تسجيل المزاج لليوم.')); }).catch(function () {});
-  });
-
-  document.getElementById('tools-button').addEventListener('click', function () {
-    input.value = Sano.isAr() ? 'أرشدني في تمرين تأريض قصير' : 'Guide me through a short grounding exercise';
-    autoSize();
-    input.focus();
-  });
-  document.getElementById('breath-button').addEventListener('click', function () {
-    input.value = Sano.isAr() ? 'أرشدني في تمرين تنفس 4-7-8' : 'Walk me through a 4-7-8 breathing practice';
-    autoSize();
-    input.focus();
-  });
-  document.getElementById('crisis-button').addEventListener('click', function () {
-          if (confirm(Sano.t('If you are in immediate danger, call your local emergency number. Open the 16328 Hotline page?', 'إذا كنت في خطر فوري، اتصل برقم الطوارئ. فتح صفحة خط 16328؟'))) {
-      window.location.href = 'tel:16328';
-    }
-  });
-  document.getElementById('account-menu-button').addEventListener('click', function () {
-    document.getElementById('account-menu').classList.toggle('hidden');
-  });
-  document.getElementById('logout').addEventListener('click', async function () {
-    try { await Sano.api('/api/auth/logout', { method: 'POST' }); } catch (err) {}
-    window.location.href = '/signin';
-  });
-
-  (async function init() {
-    try {
-      const data = await Sano.api('/api/me');
-      if (!data.profile || !data.profile.onboarding_complete) {
-        window.location.href = '/onboarding/support';
-        return;
+      function localizeScaleName(key) {
+        const k = String(key || "").toLowerCase();
+        if (k.includes("dep")) return S.t("scaleDepression");
+        if (k.includes("anx")) return S.t("scaleAnxiety");
+        if (k.includes("str")) return S.t("scaleStress");
+        return key;
       }
-      user = data.user;
-      document.getElementById('user-name').textContent = user.name;
-      document.getElementById('user-avatar').textContent = Sano.initials(user.name);
-      document.getElementById('header-avatar').textContent = Sano.initials(user.name);
-      document.getElementById('mobile-avatar').textContent = Sano.initials(user.name);
-      renderSuggestions();
-      renderList();
-      const params = new URLSearchParams(window.location.search);
-      const wanted = params.get('c') || localStorage.getItem('sano.lastConversation');
-      const list = await Sano.api('/api/conversations');
-      conversations = list.conversations;
-      renderList();
-      if (wanted && conversations.some(function (c) { return c.id === wanted; })) {
-        await selectConversation(wanted);
-      } else if (conversations.length) {
-        await selectConversation(conversations[0].id);
-      } else {
-        welcome();
+
+      function localizeBandName(band) {
+        const b = String(band || "").toLowerCase().trim();
+        if (b === "normal") return S.t("bandNormal");
+        if (b === "mild") return S.t("bandMild");
+        if (b === "moderate") return S.t("bandModerate");
+        if (b === "severe") return S.t("bandSevere");
+        if (b === "extremely severe" || b === "extremely_severe") return S.t("bandExtremelySevere");
+        return band || "";
       }
-      if (currentConversation) localStorage.setItem('sano.lastConversation', currentConversation);
-      setStatus('available');
-    } catch (err) {
-      if (err.status === 401) { Sano.redirect('/signin'); return; }
-      Sano.toast(Sano.t('Could not load your space. Please refresh.', 'تعذر تحميل مساحتك. يرجى التحديث.'));
-    }
-  })();
-})();
-</script>
+
+      function formatDassSummary(severityObj) {
+        const direct = severityObj && severityObj.direct_scores;
+        if (!direct || typeof direct !== "object") return "";
+        const entries = Object.entries(direct);
+        if (!entries.length) return "";
+        const c = dassCopy();
+        const lines = entries.map(([scaleKey, info]) => {
+          const scaleLabel = localizeScaleName(scaleKey);
+          const bandLabel = localizeBandName(info && info.band);
+          const scoreVal = info && info.score !== undefined && info.score !== null ? info.score : "-";
+          return `- **${scaleLabel}**: ${c.scoreWord} ${scoreVal}${bandLabel ? ` — ${bandLabel}` : ""}`;
+        });
+        return `\n\n**${c.resultsHeading}**\n${lines.join("\n")}\n*${S.t("severityNote")}*`;
+      }
+
+      function applyStaticI18n() {
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (key) node.textContent = S.t(key);
+        });
+        if (el.input) el.input.placeholder = S.t("placeholder");
+        if (el.langToggle) el.langToggle.textContent = S.isAr() ? "English" : "العربية";
+        if (el.emptyTitle) el.emptyTitle.textContent = S.t("emptyTitle");
+        if (el.emptyBody) el.emptyBody.textContent = S.t("emptyBody");
+
+        const c = dassCopy();
+        if (el.dassModalTitle) el.dassModalTitle.textContent = c.title;
+        if (el.dassModalSub) el.dassModalSub.textContent = c.sub;
+        if (el.dassScaleLegend) el.dassScaleLegend.textContent = c.legend;
+        if (el.dassFillBtn) el.dassFillBtn.textContent = c.sampleBtn;
+        if (el.dassResetBtn) el.dassResetBtn.textContent = c.resetBtn;
+        if (el.dassCancelBtn) el.dassCancelBtn.textContent = c.cancelBtn;
+        if (el.dassSubmitBtn) el.dassSubmitBtn.textContent = c.submitBtn;
+        if (el.dassModal) el.dassModal.dir = S.isAr() ? "rtl" : "ltr";
+
+        renderPrompts();
+        renderDassItems();
+      }
+
+      function renderPrompts() {
+        if (!el.promptGrid) return;
+        const prompts = S.t("prompts");
+        el.promptGrid.innerHTML = "";
+        (Array.isArray(prompts) ? prompts : []).forEach((pText) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "prompt-chip";
+          btn.dir = S.textDir(pText);
+          btn.textContent = S.cleanArabicPunctuation(pText);
+          btn.addEventListener("click", () => {
+            if (el.input) {
+              el.input.value = pText;
+              autoResizeInput();
+              el.input.focus();
+            }
+          });
+          el.promptGrid.appendChild(btn);
+        });
+      }
+
+      function renderDassItems() {
+        if (!el.dassItemsList) return;
+        const c = dassCopy();
+        el.dassItemsList.innerHTML = "";
+        for (let idx = 0; idx < DASS_TOTAL_ITEMS; idx++) {
+          const itemNum = idx + 1;
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;flex-wrap:wrap;";
+
+          const label = document.createElement("div");
+          label.style.cssText = "font-size:0.86rem;flex:1;min-width:200px;";
+          label.dir = S.isAr() ? "rtl" : "ltr";
+          label.textContent = `${c.itemPrefix} ${itemNum} ${c.itemSuffix}`;
+
+          const btnsWrap = document.createElement("div");
+          btnsWrap.style.cssText = "display:flex;gap:6px;";
+          for (let val = 1; val <= 4; val++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            const active = state.dassScores[idx] === val;
+            b.className = active ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm";
+            b.style.minWidth = "32px";
+            b.textContent = String(val);
+            b.addEventListener("click", () => {
+              state.dassScores[idx] = val;
+              renderDassItems();
+            });
+            btnsWrap.appendChild(b);
+          }
+
+          row.appendChild(label);
+          row.appendChild(btnsWrap);
+          el.dassItemsList.appendChild(row);
+        }
+        if (el.dassProgressLabel) {
+          el.dassProgressLabel.textContent = `${DASS_TOTAL_ITEMS} / ${DASS_TOTAL_ITEMS}`;
+        }
+      }
+
+      function openDassModal() {
+        renderDassItems();
+        if (el.dassModal) {
+          el.dassModal.style.display = "flex";
+        }
+      }
+
+      function closeDassModal() {
+        if (el.dassModal) {
+          el.dassModal.style.display = "none";
+        }
+      }
+
+      function saveLocalBackup() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            conversations: state.conversations,
+            activeId: state.activeId,
+            messages: state.messages,
+          }));
+        } catch (_) {}
+      }
+
+      function loadLocalBackup() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.conversations)) state.conversations = parsed.conversations;
+          if (parsed.activeId) state.activeId = parsed.activeId;
+          if (Array.isArray(parsed.messages)) state.messages = parsed.messages;
+        } catch (_) {}
+      }
+
+      function showError(msg) {
+        if (!el.errorBanner) return;
+        const clean = S.cleanArabicPunctuation(msg);
+        if (!clean) {
+          el.errorBanner.textContent = "";
+          el.errorBanner.classList.remove("show");
+          return;
+        }
+        el.errorBanner.dir = S.textDir(clean);
+        el.errorBanner.textContent = clean;
+        el.errorBanner.classList.add("show");
+      }
+
+      function setCrisisVisible(visible) {
+        if (!el.crisisBanner) return;
+        el.crisisBanner.classList.toggle("show", Boolean(visible));
+      }
+
+      function scrollToBottom() {
+        if (el.chatScroll) {
+          el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+        }
+      }
+
+      function autoResizeInput() {
+        if (!el.input) return;
+        el.input.style.height = "auto";
+        el.input.style.height = Math.min(el.input.scrollHeight, 160) + "px";
+      }
+
+      function renderConversations() {
+        if (!el.convList) return;
+        el.convList.innerHTML = "";
+        if (!state.conversations.length) {
+          const p = document.createElement("div");
+          p.className = "conv-empty";
+          p.textContent = S.t("noChats");
+          el.convList.appendChild(p);
+          return;
+        }
+        state.conversations.forEach((c) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "conv-item" + (c.id === state.activeId ? " active" : "");
+          const title = S.cleanArabicPunctuation(c.title || S.t("untitled"));
+          item.dir = S.textDir(title);
+          item.textContent = title;
+          item.addEventListener("click", () => selectConversation(c.id));
+          el.convList.appendChild(item);
+        });
+      }
+
+      function renderMessages() {
+        if (!el.messages) return;
+        el.messages.innerHTML = "";
+        const hasMsgs = state.messages.length > 0;
+        if (el.emptyState) el.emptyState.style.display = hasMsgs ? "none" : "";
+
+        state.messages.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "msg " + (m.role === "user" ? "user" : "assistant");
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          const cleanContent = S.cleanArabicPunctuation(m.content || "");
+          bubble.dir = S.textDir(cleanContent);
+
+          if (m.role === "user") {
+            bubble.textContent = cleanContent;
+          } else {
+            bubble.innerHTML = S.formatText(cleanContent);
+            if (Array.isArray(m.sources) && m.sources.length > 0) {
+              const srcBox = document.createElement("div");
+              srcBox.className = "sources";
+              const toggle = document.createElement("button");
+              toggle.type = "button";
+              toggle.className = "sources-toggle";
+              toggle.textContent = `${S.t("openSources")} (${m.sources.length})`;
+              const list = document.createElement("ul");
+              list.className = "sources-list";
+              list.style.display = "none";
+              m.sources.forEach((s) => {
+                const li = document.createElement("li");
+                const txt = S.cleanArabicPunctuation(typeof s === "string" ? s : (s.citation || s.title || ""));
+                li.dir = S.textDir(txt);
+                li.textContent = txt;
+                list.appendChild(li);
+              });
+              toggle.addEventListener("click", () => {
+                const open = list.style.display !== "none";
+                list.style.display = open ? "none" : "";
+                toggle.textContent = `${open ? S.t("openSources") : S.t("hideSources")} (${m.sources.length})`;
+              });
+              srcBox.appendChild(toggle);
+              srcBox.appendChild(list);
+              bubble.appendChild(srcBox);
+            }
+          }
+
+          row.appendChild(bubble);
+          el.messages.appendChild(row);
+        });
+
+        if (state.sending) {
+          const row = document.createElement("div");
+          row.className = "msg assistant";
+          const bubble = document.createElement("div");
+          bubble.className = "bubble typing";
+          bubble.dir = S.isAr() ? "rtl" : "ltr";
+          bubble.textContent = S.t("thinking");
+          row.appendChild(bubble);
+          el.messages.appendChild(row);
+        }
+
+        scrollToBottom();
+      }
+
+      async function fetchConversations() {
+        try {
+          const data = await S.api("/api/conversations?limit=30");
+          if (data && Array.isArray(data.conversations)) {
+            state.conversations = data.conversations;
+            renderConversations();
+            saveLocalBackup();
+          }
+        } catch (_) {
+          renderConversations();
+        }
+      }
+
+      async function selectConversation(convId) {
+        if (!convId) return;
+        showError("");
+        state.activeId = convId;
+        renderConversations();
+        try {
+          const data = await S.api("/api/conversations/" + encodeURIComponent(convId));
+          state.activeId = data.id || convId;
+          state.messages = Array.isArray(data.messages) ? data.messages : [];
+          const st = data.state || {};
+          setCrisisVisible(Boolean(st.crisis_mode_active || st.safety === "crisis"));
+          renderMessages();
+          saveLocalBackup();
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function startNewChat() {
+        showError("");
+        state.activeId = null;
+        state.messages = [];
+        setCrisisVisible(false);
+        renderConversations();
+        renderMessages();
+        saveLocalBackup();
+        if (el.input) el.input.focus();
+      }
+
+      async function clearActiveChat() {
+        showError("");
+        if (!state.activeId) {
+          state.messages = [];
+          setCrisisVisible(false);
+          renderMessages();
+          saveLocalBackup();
+          S.toast(S.t("cleared"));
+          return;
+        }
+        try {
+          await S.api("/api/conversations/" + encodeURIComponent(state.activeId) + "/reset", {
+            method: "POST",
+          });
+          state.messages = [];
+          setCrisisVisible(false);
+          renderMessages();
+          await fetchConversations();
+          saveLocalBackup();
+          S.toast(S.t("cleared"));
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function sendMessage(rawText, responsesArray) {
+        if (state.sending) return;
+        const cleaned = S.cleanArabicPunctuation(rawText);
+        if (!cleaned && !Array.isArray(responsesArray)) {
+          showError(S.t("errEmpty"));
+          return;
+        }
+        const displayUserText = cleaned || dassCopy().submitMsg;
+        showError("");
+        state.sending = true;
+        if (el.sendBtn) el.sendBtn.disabled = true;
+
+        state.messages.push({ role: "user", content: displayUserText });
+        renderMessages();
+
+        const body = {
+          message: displayUserText,
+          conversation_id: state.activeId || undefined,
+        };
+        if (Array.isArray(responsesArray) && responsesArray.length === DASS_TOTAL_ITEMS) {
+          body.responses = responsesArray;
+        }
+
+        try {
+          const data = await S.api("/api/chat", {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          state.activeId = data.conversation_id || state.activeId;
+          let answerText = S.cleanArabicPunctuation(data.reply || data.answer || "");
+          if (data.severity && data.severity.direct_scores) {
+            answerText += formatDassSummary(data.severity);
+          }
+          state.messages.push({
+            role: "assistant",
+            content: answerText,
+            sources: Array.isArray(data.sources) ? data.sources : [],
+          });
+          setCrisisVisible(
+            Boolean(
+              data.crisis_mode_active ||
+              data.safety_status === "crisis" ||
+              data.safety_level === "crisis"
+            )
+          );
+          await fetchConversations();
+          saveLocalBackup();
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          state.sending = false;
+          if (el.sendBtn) el.sendBtn.disabled = false;
+          renderMessages();
+        }
+      }
+
+      if (el.composer) {
+        el.composer.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!el.input) return;
+          const val = el.input.value;
+          el.input.value = "";
+          autoResizeInput();
+          sendMessage(val);
+        });
+      }
+
+      if (el.input) {
+        el.input.addEventListener("input", autoResizeInput);
+        el.input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if (el.composer) el.composer.requestSubmit();
+          }
+        });
+      }
+
+      if (el.newChatBtn) el.newChatBtn.addEventListener("click", startNewChat);
+      if (el.clearChatBtn) el.clearChatBtn.addEventListener("click", clearActiveChat);
+
+      if (el.dassOpenBtn) el.dassOpenBtn.addEventListener("click", openDassModal);
+      if (el.dassCloseBtn) el.dassCloseBtn.addEventListener("click", closeDassModal);
+      if (el.dassCancelBtn) el.dassCancelBtn.addEventListener("click", closeDassModal);
+      if (el.dassModal) {
+        el.dassModal.addEventListener("click", (e) => {
+          if (e.target === el.dassModal) closeDassModal();
+        });
+      }
+      if (el.dassFillBtn) {
+        el.dassFillBtn.addEventListener("click", () => {
+          state.dassScores = state.dassScores.map((_, i) => (i % 3) + 1);
+          renderDassItems();
+        });
+      }
+      if (el.dassResetBtn) {
+        el.dassResetBtn.addEventListener("click", () => {
+          state.dassScores = Array(DASS_TOTAL_ITEMS).fill(1);
+          renderDassItems();
+        });
+      }
+      if (el.dassSubmitBtn) {
+        el.dassSubmitBtn.addEventListener("click", async () => {
+          const snapshot = state.dassScores.slice();
+          closeDassModal();
+          await sendMessage(dassCopy().submitMsg, snapshot);
+        });
+      }
+
+      if (el.langToggle) {
+        el.langToggle.addEventListener("click", () => {
+          S.setLang(S.isAr() ? "en" : "ar");
+          applyStaticI18n();
+          renderConversations();
+          renderMessages();
+        });
+      }
+
+      loadLocalBackup();
+      applyStaticI18n();
+      renderConversations();
+      renderMessages();
+      fetchConversations();
+    })();
+  </script>
 </body>
 </html>
