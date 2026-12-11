@@ -438,9 +438,9 @@
       typing.remove();
       currentConversation = data.conversation_id;
       addAssistantMessage(data.reply);
-      maybeOfferDass(data.action, data.crisis);
       setStatus(data.llm_status);
       await loadConversations(currentConversation);
+      maybeOfferDass(data.action, data.crisis);
       if (data.crisis) {
         Sano.toast(Sano.t('Immediate, confidential help is available — call or text 16328.', 'مساعدة فورية وسرية متاحة — اتصل أو أرسل 16328.'));
       }

@@ -255,7 +255,8 @@ _ACCEPT = ("ايوه", "أيوه", "عايز", "عايزه", "ماشي", "تما
            "sure", "ok", "okay", "let's", "ابدأ", "ابدا",
            "نجربه", "نجرب", "جربه", "اجربه", "اجرب", "هجرب", "موافق",
            "موافقه", "حاضر", "اكيد", "طبعا", "اه", "آه", "اوكي", "اوك",
-           "go ahead", "why not", "sounds good", "try it", "lets try")
+           "go ahead", "why not", "sounds good", "try it", "lets try",
+           "وريني", "ورني", "اعرضه", "اعرضها", "فرجني", "show me")
 
 # The user asks for the questionnaire themselves (no offer needed first).
 _ASSESSMENT_START = (
@@ -830,7 +831,9 @@ class ConversationState:
             pass
 
     def _advance_offered(self, folded):
-        if self.assessment["status"] != "offered":
+        # "invited" is included so a user who did not see/press the button can
+        # say "show me" and get the invitation (and the button) again.
+        if self.assessment["status"] not in ("offered", "invited"):
             return
         if _has(folded, _DECLINE):
             self.assessment["status"] = "declined"
@@ -1368,9 +1371,14 @@ class ConversationState:
             )
         if action == "assessment_invite":
             return (
-                "They agreed to the questionnaire. Tell them plainly that they "
-                "can attach their 42 answers (1-4 each) and you will show the "
-                "bands, and that it stays optional. Do not invent any score."
+                "They agreed to the questionnaire. Tell them, briefly and "
+                "warmly, that a button to start the DASS-42 appears right "
+                "under your message (it is also the checklist icon next to the "
+                "message box). They answer 42 short statements one at a time, "
+                "each from 1 to 4 for how much it applied to them in the past "
+                "week, and the scores are shown afterwards. Do NOT ask them to "
+                "type or paste answers in the chat. Say it stays optional and "
+                "is not a diagnosis. Do not invent any score."
             )
         if action == "follow_up":
             last = self.interventions[-1] if self.interventions else {}

@@ -62,11 +62,13 @@ UNAVAILABLE = {
 }
 
 NO_ANSWERS = {
-    "en": "I can read the questionnaire scores if you attach your 42 DASS-42 "
-          "answers (1–4 each) — then I'll show the bands. Severity can't be "
-          "estimated from a normal message.",
-    "ar": "أقدر أحلل درجات الاستبيان لو رفعت الـ42 إجابة (من 1 لـ4). مش ممكن "
-          "أقدّر الشدة من رسالة عادية.",
+    "en": "Scores come from the DASS-42 questionnaire itself: tap the "
+          "checklist icon next to the message box, answer the 42 statements, "
+          "and I'll show your bands. Severity can't be estimated from a "
+          "normal message.",
+    "ar": "الدرجات بتتحسب من استبيان DASS-42 نفسه: اضغط على أيقونة الاختبار "
+          "جنب مربع الكتابة وجاوب على الـ42 جملة، وبعدها أعرض لك الدرجات. "
+          "مش ممكن أقدّر الشدة من رسالة عادية.",
 }
 
 
@@ -173,13 +175,18 @@ ASSESSMENT_OFFER = {
 
 ASSESSMENT_INVITE = {
     "ar": (
-        "تمام. ابعت الـ42 إجابة (كل واحدة من 1 لـ4)، وأنا أعرض لك الدرجات "
-        "والقرين اللي بتقع فيه. ولو غيرت رأيك في أي وقت، عادي — نكمل كلام."
+        "تمام. هيظهر لك تحت الرسالة دي زرار «ابدأ اختبار DASS-42»، وفي "
+        "أيقونة الاختبار جنب مربع الكتابة كمان. هتجاوب على 42 جملة واحدة "
+        "واحدة، كل جملة من 1 لـ4 حسب انطباقها عليك في آخر أسبوع، وبعدها "
+        "أعرض لك الدرجات. ولو غيرت رأيك في أي وقت، عادي — نكمل كلام."
     ),
     "en": (
-        "Okay. Send your 42 answers (1–4 each) and I'll show the scores and "
-        "the band each one falls in. If you change your mind at any point, "
-        "that's fine — we just keep talking."
+        "Okay. A \"Take the DASS-42\" button will appear right under this "
+        "message (and there's a checklist icon next to the message box too). "
+        "You'll answer 42 short statements one at a time, each from 1 to 4 "
+        "for how much it applied to you in the past week, and then I'll show "
+        "your scores. If you change your mind at any point, that's fine — we "
+        "just keep talking."
     ),
 }
 
